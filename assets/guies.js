@@ -284,7 +284,6 @@ if($('roda')){
 }
 
 // --- Motivació ---
-const barreja=n=>Array.from({length:n},(_,i)=>i).sort(()=>Math.random()-.5);
 if($('tela')){
   const F=t(['Si llegeixes això, no estàs estudiant.','Deu minuts. Després ja veurem.','Deixa el mòbil i torna als apunts.','El sofà no marxa. L’examen, tampoc.','Avui una mica. Demà una altra.','El teu jo de demà t’està mirant.','No cal tenir-ne ganes. Cal començar.','Un tema menys és un tema menys.','Primer una pàgina. Després, la resta.','Què hi fas, aquí?','El juny arriba igual.','Els teus amics ja han començat.'],
     ['Si lees esto, no estás estudiando.','Diez minutos. Luego ya veremos.','Deja el móvil y vuelve a los apuntes.','El sofá no se va. El examen, tampoco.','Hoy un poco. Mañana otro.','Tu yo de mañana te está mirando.','No hace falta tener ganas. Hace falta empezar.','Un tema menos es un tema menos.','Primero una página. Luego, el resto.','¿Qué haces aquí?','Junio llega igual.','Tus amigos ya han empezado.']);
@@ -305,11 +304,7 @@ if($('tela')){
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});msg(t('Si l’has desat, posa’l des de les fotos: Compartir, Fons de pantalla.','Si lo has guardado, ponlo desde las fotos: Compartir, Fondo de pantalla.'));return}catch(e){if(e.name==='AbortError')return}}
     const a=el('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);msg(t('Desat a les descàrregues.','Guardado en las descargas.'))});
 
-  const A=t(['aquell pòdcast que t’enganxa','el cafè bo','la teva llista de cançons preferida','les galetes de xocolata','la manta i el te','la cafeteria maca','els retoladors bons','quedar amb qui et cau millor de classe'],['ese pódcast que te engancha','el café bueno','tu lista de canciones favorita','las galletas de chocolate','la manta y el té','la cafetería bonita','los rotuladores buenos','quedar con quien mejor te cae de clase']),
-    Z=t(['passes apunts en net','fas targetes de vocabulari','repasses el tema d’ahir','fas exercicis que ja saps fer','ordenes els apunts de la setmana','corregeixes un examen antic','prepares la bibliografia','fas esquemes'],['pasas apuntes a limpio','haces tarjetas de vocabulario','repasas el tema de ayer','haces ejercicios que ya sabes hacer','ordenas los apuntes de la semana','corriges un examen antiguo','preparas la bibliografía','haces esquemas']);
-  let a=[],z=[];const gira=()=>{if(!a.length)a=barreja(A.length);if(!z.length)z=barreja(Z.length);$('sa').textContent=A[a.pop()];$('sb').textContent=Z[z.pop()];if(!calm)[$('sa'),$('sb')].forEach((e,i)=>e.animate([{transform:'translateY(-60%)',opacity:0},{transform:'none',opacity:1}],{duration:380+i*160,easing:'cubic-bezier(.3,1.5,.5,1)'}))};$('gira').addEventListener('click',gira);gira();
-
-  const g1=all('#ap1 button'),g2=all('#ap2 button'),on=g=>g.find(b=>b.getAttribute('aria-pressed')==='true').textContent,bet=()=>{const r=on(g1),s=t(`T’hi apostes alguna cosa?\nRepte: ${r[0].toLowerCase()+r.slice(1)}.\nQui perd, ${on(g2)}.\nCada dia ens enviem què hem fet. T’hi atreveixes?`,`¿Te apuestas algo?\nReto: ${r[0].toLowerCase()+r.slice(1)}.\nQuien pierde, ${on(g2)}.\nCada día nos mandamos qué hemos hecho. ¿Te atreves?`);$('apm').textContent=s;wapp($('apw'),s)};
+  const g1=all('#ap1 button'),g2=all('#ap2 button'),on=g=>g.find(b=>b.getAttribute('aria-pressed')==='true').textContent,bet=()=>{const r=on(g1),s=t(`T’hi apostes alguna cosa?\nRepte: ${r[0].toLowerCase()+r.slice(1)}.\nQui perd, ${on(g2)}.\nEns instal·lem Octopus i publiquem cada sessió: així hi ha proves. T’hi atreveixes?`,`¿Te apuestas algo?\nReto: ${r[0].toLowerCase()+r.slice(1)}.\nQuien pierde, ${on(g2)}.\nNos instalamos Octopus y publicamos cada sesión: así hay pruebas. ¿Te atreves?`);$('apm').textContent=s;$('apw').href='https://wa.me/?text='+encodeURIComponent(s+'\n'+$('apm').dataset.app)};
   [g1,g2].forEach(g=>g.forEach(b=>b.addEventListener('click',()=>{press(g,b);bet()})));bet();
 
   // Cadena: les tres últimes setmanes, de dilluns a diumenge
