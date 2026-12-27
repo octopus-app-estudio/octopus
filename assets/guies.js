@@ -1,11 +1,11 @@
 // Fons de pantalla: un disseny per frase. Cada imatge (fons/<id>.webp) porta els tentacles amb transparència; el color i la lletra es pinten aquí.
 // b: colors del fons, de dalt a baix · f: lletra · c: color del text i color de la segona frase (les línies que comencen per *) · k: caixa [esquerra, dalt, ample, alt] · m: mida màxima
 const FONS=[
+  {id:'mica',b:['#fbcfca','#f3a9a4'],f:'instrument',c:['#5e1422','#c22f45'],k:[80,740,1020,860],m:290,lh:.94,e:-.04,ca:['Avui','una mica.','*Demà','*una altra.'],es:['Hoy','un poco.','*Mañana','*otro.']},
   {id:'llegeixes',b:['#7ad6c5','#48b09c'],f:'sora',w:800,c:['#10201d','#ffffff'],k:[90,760,1000,760],m:215,lh:.98,e:-.05,ca:['Si llegeixes','això,','*no estàs','*estudiant.'],es:['Si lees','esto,','*no estás','*estudiando.']},
   {id:'deu',b:['#ffd75e','#ffc531'],f:'dela',c:['#0a4f46','#0a4f46'],k:[90,770,1000,520],m:250,lh:1.02,e:-.03,a:'c',ca:['Deu minuts.','*Després ja veurem.'],es:['Diez minutos.','*Luego ya veremos.']},
   {id:'mobil',b:['#07110f','#12302b'],f:'syne',c:['#ffffff','#4be3d1'],k:[110,960,960,640],m:210,lh:1,e:-.03,ca:['Deixa','el mòbil','*i torna','*als apunts.'],es:['Deja','el móvil','*y vuelve a','*los apuntes.']},
   {id:'sofa',b:['#f6eedd','#efe2c8'],f:'anton',u:1,c:['#14302b','#e8604c'],k:[80,740,1020,900],m:330,lh:1.08,e:-.01,fit:1,ca:['El sofà','no marxa.','*L’examen,','*tampoc.'],es:['El sofá','no se va.','*El examen,','*tampoco.']},
-  {id:'mica',b:['#fbcfca','#f3a9a4'],f:'instrument',c:['#5e1422','#c22f45'],k:[80,740,1020,860],m:290,lh:.94,e:-.04,ca:['Avui','una mica.','*Demà','*una altra.'],es:['Hoy','un poco.','*Mañana','*otro.']},
   {id:'mirant',b:['#020606','#071614'],f:'sora',w:300,c:['#d8fff8','#4be3d1'],k:[100,800,980,560],m:150,lh:1.12,e:-.05,a:'c',ca:['El teu jo de demà','*t’està mirant.'],es:['Tu yo de mañana','*te está mirando.']},
   {id:'ganes',b:['#090d1f','#1b1440'],f:'unbounded',c:['#ffffff','#a9b8ff'],k:[90,760,1000,720],m:170,lh:1.08,e:-.05,ca:['No cal','tenir-ne ganes.','*Cal','*començar.'],es:['No hace falta','tener ganas.','*Hace falta','*empezar.']},
   {id:'menys',b:['#bcaafb','#9c86f0'],f:'bagel',c:['#24157a','#ffffff'],k:[90,760,1000,760],m:260,lh:.98,e:-.02,ca:['Un tema','menys','*és un tema','*menys.'],es:['Un tema','menos','*es un tema','*menos.']},
@@ -35,6 +35,7 @@ const press=(bs,b)=>bs.forEach(x=>x.setAttribute('aria-pressed',x===b));
 const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('octopus-'+k));localStorage.setItem('octopus-'+k,JSON.stringify(v))}catch{return null}};
 
 // El pop: saluda, parla i segueix el dit o el ratolí
+const to=n=>getComputedStyle(document.body).getPropertyValue('--'+n).trim(),TONS=['t1','t2','t3','t4','t5','t6'].map(to),MIG=to('mid');  // tons de la guia, per als gràfics
 const pop=$('pop');let say=()=>{};
 if(pop){
   const body=pop.querySelector('.body'),bub=$('bub'),lines=JSON.parse(pop.dataset.say);let n=0,bt;
@@ -54,7 +55,7 @@ all('.stp').forEach(s=>{const i=s.querySelector('input');s.addEventListener('cli
 
 // --- Planificador ---
 if($('pla')){
-  const COL=['#73d0be','#bfe3f5','#fbd3d0','#ddd3fb','#fbe7a1','#ffd6ad'],K='pla'+(es?'-es':''),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.round(m)%60).padStart(2,'0')}`;
+  const COL=TONS,K='pla'+(es?'-es':''),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.round(m)%60).padStart(2,'0')}`;
   const dur=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`};
   const QUICK=t(['Mates','Llengua','Història','Anglès','Física','Química','Biologia','Economia','Filosofia'],['Mates','Lengua','Historia','Inglés','Física','Química','Biología','Economía','Filosofía']);
   const OPT={
@@ -95,7 +96,7 @@ if($('pla')){
   const end=g=>{const l=g[g.length-1];return l[0]+l[1]},start=()=>{const [h,m]=S.i.split(':').map(Number);return h*60+m},name=i=>S.s[i][0].trim()||t('Estudi','Estudio');
   const NS='http://www.w3.org/2000/svg';
   function ring(){
-    const T=end(segs),g=$('ring');g.replaceChildren(...segs.map(([a,m,s],i)=>{const c=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({cx:200,cy:200,r:s<0?160:160,fill:'none','stroke-width':s<0?14:54,stroke:s<0?'#4b6b64':COL[s],pathLength:T,'stroke-dasharray':`${Math.max(.1,m-T*.006)} ${T}`,'stroke-dashoffset':-a}))c.setAttribute(k,v);c.dataset.i=i;return c}));
+    const T=end(segs),g=$('ring');g.replaceChildren(...segs.map(([a,m,s],i)=>{const c=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({cx:200,cy:200,r:s<0?160:160,fill:'none','stroke-width':s<0?14:54,stroke:s<0?MIG:COL[s],pathLength:T,'stroke-dasharray':`${Math.max(.1,m-T*.006)} ${T}`,'stroke-dashoffset':-a}))c.setAttribute(k,v);c.dataset.i=i;return c}));
     if(!calm)g.animate([{transform:'rotate(-140deg) scale(.9)',opacity:.2},{transform:'rotate(-90deg) scale(1)',opacity:1}],{duration:650,easing:'cubic-bezier(.2,1.2,.4,1)'});
   }
   function centre(){
@@ -149,7 +150,7 @@ if($('pla')){
 // --- Calculadora per universitat i carrera ---
 if($('calc')){
   const show=(o,big,txt)=>{o.replaceChildren(...(big?[el('b',big)]:[]),txt)},val=i=>$(i).value===''?NaN:+$(i).value;
-  const up=$('calc').dataset.up,U=JSON.parse($('unis').textContent),DATA={},COL=['#73d0be','#bfe3f5','#fbd3d0','#ddd3fb','#fbe7a1','#ffd6ad','#cfe8b9','#f3c6e2'],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),half=x=>Math.max(.5,Math.round(x*2)/2),K='calc'+(es?'-es':'');
+  const up=$('calc').dataset.up,U=JSON.parse($('unis').textContent),DATA={},COL=['t1','deep','t3','mid','t4','ink','acc','t8'].map(to),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),half=x=>Math.max(.5,Math.round(x*2)/2),K='calc'+(es?'-es':'');
   const BAT=t(['Català','Castellà','Anglès','Història','Matemàtiques','Física'],['Catalán','Castellano','Inglés','Historia','Matemáticas','Física']);
   const old=keep(K),S=old&&old.v===3?old:{v:3,m:'uni',u:'',g:'',c:0,p:0,d:5,w:6,h:null,s:null};
   let nul=false,opt0=[],fix0=[];
@@ -347,16 +348,16 @@ if($('torre')){
   [ct,cd,cw].forEach(e=>e.addEventListener('input',cost));cost();
 
   // Test: quin pop ets. El resultat es pot compartir com a imatge
-  const PO=[['perfecte','#4fb8a4','#10201d'],['espantat','#2a1f66','#ffffff'],['distret','#0f6657','#ffffff'],['minut','#ffe1d3','#4a1420']],
+  const PO=[['perfecte','#f58d49','#4a2000'],['espantat','#7a3509','#ffffff'],['distret','#ffe3cb','#4a2000'],['minut','#ffc08f','#4a2000']],
     T=t([['el pop perfeccionista','No comences perquè vols que surti rodó, i mentre no comences no pot sortir malament.','Fes una versió lletja en vint minuts. Lletja a posta. Demà l’arregles: corregir costa menys que començar.'],['el pop espantat','No és que no vulguis: és que et fa por no saber-ne. I com més ho evites, més gran es fa.','Comença per l’exercici més fàcil del tema, amb els apunts oberts. Avui no toca demostrar res.'],['el pop distret','Tens ganes de fer-ho, però sempre hi ha una cosa que brilla més.','Mòbil a una altra habitació, una sola pestanya i blocs de 25 minuts. Ara, abans de seguir llegint.'],['el pop d’última hora','La pressió t’ha salvat algun cop, i per això hi confies. El dia que dos exàmens caiguin junts, no et salvarà.','Posa’t una data falsa tres dies abans i digues a un amic que aquell dia l’hi ensenyaràs acabat.']],
     [['el pulpo perfeccionista','No empiezas porque quieres que salga redondo, y mientras no empiezas no puede salir mal.','Haz una versión fea en veinte minutos. Fea a propósito. Mañana la arreglas: corregir cuesta menos que empezar.'],['el pulpo asustado','No es que no quieras: es que te da miedo no saber. Y cuanto más lo evitas, más grande se hace.','Empieza por el ejercicio más fácil del tema, con los apuntes abiertos. Hoy no toca demostrar nada.'],['el pulpo distraído','Tienes ganas de hacerlo, pero siempre hay algo que brilla más.','Móvil en otra habitación, una sola pestaña y bloques de 25 minutos. Ahora, antes de seguir leyendo.'],['el pulpo de última hora','La presión te ha salvado alguna vez, y por eso confías en ella. El día que dos exámenes caigan juntos, no te salvará.','Ponte una fecha falsa tres días antes y dile a un amigo que ese día se lo enseñarás terminado.']]),
     lloc=document.body.dataset.up+'fons/',web=document.querySelector('link[rel=canonical]').href;let meu=-1,carta=null;
   // Imatge de 1080 x 1350 amb el pop, el tipus i l'adreça
-  const pinta=async k=>{carta=null;const [id,bg,fg]=PO[k],im=new Image();im.src=`${lloc}pop-${id}.webp`;await Promise.all([im.decode(),document.fonts.load('700 90px Sora')]);const c=el('canvas'),x=c.getContext('2d'),W=1080,H=1350;c.width=W;c.height=H;x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';if('letterSpacing' in x)x.letterSpacing='-3px';
+  const pinta=async k=>{carta=null;const [id,bg,fg]=PO[k],im=new Image();im.src=`${lloc}pop-${id}.webp?v=${document.body.dataset.v}`;await Promise.all([im.decode(),document.fonts.load('700 90px Sora')]);const c=el('canvas'),x=c.getContext('2d'),W=1080,H=1350;c.width=W;c.height=H;x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';if('letterSpacing' in x)x.letterSpacing='-3px';
     x.font='600 50px Sora,sans-serif';x.fillText(t('Soc','Soy'),W/2,130);const n=T[k][0];let s=110;do x.font=`700 ${s-=4}px Sora,sans-serif`;while(x.measureText(n).width>W-110);x.fillText(n,W/2,240);x.drawImage(im,115,280,850,850);if('letterSpacing' in x)x.letterSpacing='-1px';
     x.font='600 42px Sora,sans-serif';x.fillText(t('I tu, quin pop ets?','¿Y tú, qué pulpo eres?'),W/2,1215);x.font='400 27px Sora,sans-serif';x.fillText('octopus-app-estudio.github.io/octopus',W/2,1275);const b=await new Promise(r=>c.toBlob(r,'image/png'));if(b&&meu===k)carta=new File([b],`octopus-${id}.png`,{type:'image/png'})};
   const test=()=>{const v=all('#qs input:checked').map(i=>+i.value),n=all('#qs fieldset').length,ok=v.length===n;$('tr').hidden=!ok;$('tp').textContent=ok?'':t(`${v.length} de ${n} contestades`,`${v.length} de ${n} contestadas`);if(!ok)return;
-    const c=[0,0,0,0];v.forEach((k,i)=>c[k]+=1+(i===2?.5:0));const k=c.indexOf(Math.max(...c)),nou=meu<0;if(k===meu)return;meu=k;const [a,b,d]=T[k];$('tr').style.background=PO[k][1];$('tr').style.color=PO[k][2];$('ti').src=`${lloc}pop-${PO[k][0]}.webp`;$('th').textContent=t('Ets ','Eres ')+a;$('tw').textContent=b;$('td').textContent=d;$('tms').textContent='';
+    const c=[0,0,0,0];v.forEach((k,i)=>c[k]+=1+(i===2?.5:0));const k=c.indexOf(Math.max(...c)),nou=meu<0;if(k===meu)return;meu=k;const [a,b,d]=T[k];$('tr').style.background=PO[k][1];$('tr').style.color=PO[k][2];$('ti').src=`${lloc}pop-${PO[k][0]}.webp?v=${document.body.dataset.v}`;$('th').textContent=t('Ets ','Eres ')+a;$('tw').textContent=b;$('td').textContent=d;$('tms').textContent='';
     $('twa').href='https://wa.me/?text='+encodeURIComponent(t(`Soc ${a}. I tu, quin pop ets?`,`Soy ${a}. ¿Y tú, qué pulpo eres?`)+'\n'+web+'#test');pinta(k).catch(()=>{});
     if(!calm)$('ti').animate([{transform:'scale(.7) rotate(-8deg)',opacity:0},{transform:'none',opacity:1}],{duration:560,easing:'cubic-bezier(.3,1.5,.5,1)'});if(nou)$('tr').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})};
   all('#qs input').forEach(i=>{i.checked=false;i.addEventListener('change',test)});test();
