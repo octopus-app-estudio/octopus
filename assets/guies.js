@@ -124,7 +124,7 @@ if($('calc')){
   const BAT=t(['Català','Castellà','Anglès','Història','Matemàtiques','Física'],['Catalán','Castellano','Inglés','Historia','Matemáticas','Física']);
   const old=keep(K),S=old&&old.v===3?old:{v:3,m:'uni',u:'',g:'',c:0,p:0,d:5,w:6,h:null,s:null};
   let nul=false,opt0=[],fix0=[];
-  const uni=()=>DATA[S.u],deg=()=>uni()&&uni().graus.find(x=>x.n===S.g),cur=()=>deg()&&deg().cursos[S.c],tri=()=>cur()&&cur().p&&cur().p.length===3;
+  const uni=()=>DATA[S.u],deg=()=>uni()&&uni().graus.find(x=>x.n===S.g),cur=()=>deg()&&deg().cursos[S.c],tri=()=>!!deg()&&deg().cursos.some(x=>x.p&&x.p.length===3);
   const get=async id=>{if(!id||id==='x'||DATA[id])return;try{const r=await fetch(up+'dades/'+id+'.json');if(!r.ok)throw 0;const d=await r.json(),old=g=>/pla antic/.test(g.n);d.graus.sort((a,b)=>old(a)-old(b)||a.n.localeCompare(b.n,'ca'));DATA[id]=d}catch{DATA[id]={n:id,graus:[]}}};
   // Sense dada de crèdits a la font oficial: hi posem 6, el valor més habitual, i ho avisem
   const load=()=>{S.h=null;nul=false;const c=cur(),L=c&&c.p&&c.p[S.p]||[];nul=!!c&&[...L,...c.s||[],...c.o||[]].some(x=>x[1]==null);S.s=S.m==='bat'?BAT.map(n=>[n,0,2]):c?L.length||c.s&&c.s.length||c.o&&c.o.length?L.map(([n,k])=>[n,k??6,2]):[['',6,2]]:[['',6,2]]};
