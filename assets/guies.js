@@ -23,6 +23,9 @@ all('[data-copy]').forEach(b=>{const o=b.textContent;b.addEventListener('click',
   setTimeout(()=>b.textContent=o,1800)})});
 
 
+const wapp=(a,txt)=>{a.href='https://wa.me/?text='+encodeURIComponent(txt+'\n'+document.querySelector('link[rel=canonical]').href)};
+all('.stp').forEach(s=>{const i=s.querySelector('input');s.addEventListener('click',e=>{const d=+(e.target.dataset||{}).d;if(!d)return;i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+d));i.dispatchEvent(new Event('input'))});i.addEventListener('blur',()=>{const v=Math.min(+i.max,Math.max(+i.min,Math.round(+i.value)||+i.min));if(String(v)!==i.value){i.value=v;i.dispatchEvent(new Event('input'))}})});
+
 // --- Planificador ---
 if($('pla')){
   const COL=['#73d0be','#bfe3f5','#fbd3d0','#ddd3fb','#fbe7a1','#ffd6ad'],K='pla'+(es?'-es':''),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.round(m)%60).padStart(2,'0')}`;
@@ -158,13 +161,13 @@ if($('calc')){
       const cr=el('input');cr.type='number';cr.min=1;cr.max=30;cr.step=.5;cr.inputMode='decimal';cr.value=x[1];cr.setAttribute('aria-label',t('Crèdits de ','Créditos de ')+x[0]);cr.addEventListener('input',()=>{x[1]=clamp(+cr.value||0,0,30);calc()});
       t(['Poc','Una mica','Molt'],['Poco','Algo','Mucho']).forEach((n,k)=>{const o=el('button',n);o.type='button';o.setAttribute('aria-pressed',x[2]===k+1);o.addEventListener('click',()=>{x[2]=k+1;press([...g.children],o);calc()});g.append(o)});g.setAttribute('role','group');g.setAttribute('aria-label',t('Quant et costa ','Cuánto te cuesta ')+x[0]);
       b.type='button';b.className='del';b.setAttribute('aria-label',t('Treu ','Quitar ')+x[0]);b.addEventListener('click',()=>{S.s.splice(i,1);rows()});
-      li.append(c,a);if(S.m==='uni'){const w=el('label',null,'cr');w.append(cr,el('span','cr.'));li.append(w)}li.append(g,b);return li}));$('mes').hidden=S.s.length>13;$('qc').hidden=!S.s.length;tria();calc();
+      li.append(c,a);if(S.m==='uni'){const w=el('label',null,'cr');w.append(cr,el('span','cr.'));li.append(w)}li.append(g,b);return li}));$('mes').hidden=S.s.length>13;tria();calc();
   }
   const week=(box,cls,st)=>{const N=t(['Dl','Dt','Dc','Dj','Dv','Ds','Dg'],['L','M','X','J','V','S','D']),mx=11;box.replaceChildren(...N.map((n,i)=>{const li=el('li'),c=i<S.d||S.m==='bat'&&i<5?cls:0,s=i<S.w?st:0,b=el('div');for(const [v,k] of [[s,'st'],[c,'cl']])if(v>.2){const e=el('i',v>=1?num(Math.round(v*2)/2):'',k);e.style.height=Math.min(v,mx)/mx*100+'%';b.append(e)}li.append(b,el('b',n));return li}))};
   function calc(){
     const V=S.s.filter(x=>S.m==='bat'||x[1]>0),bat=S.m==='bat',cls=S.h??auto();keep(K,S);
-    $('dv').textContent=S.d;$('di2').value=S.d;$('wv').textContent=S.w;$('di3').value=S.w;$('hc').value=cls;$('hcv').textContent=cls+' h';
-    const ok=V.length>0&&!$('triat').hidden;$('res').hidden=!ok;$('buit').hidden=ok;if(!ok)return;
+    for(const [i,v] of [['di2',S.d],['di3',S.w],['hc',cls]])if(document.activeElement!==$(i))$(i).value=v;$('hcn').hidden=bat;
+    const ok=V.length>0&&!$('triat').hidden;$('res').hidden=!ok;$('buit').hidden=ok;$('pill').hidden=!ok;if(!ok)return;
     let amb,sense,part;
     if(bat){ // 3-4 h al dia preparant la selectivitat (J. Ballester); amb classe, estimació nostra
       const avg=V.reduce((a,x)=>a+x[2],0)/V.length;sense=3+(avg-1)/2;amb=sense*.6;const W=V.reduce((a,x)=>a+x[2]+1,0);part=V.map(x=>(x[2]+1)/W*amb*S.w);
@@ -173,34 +176,58 @@ if($('calc')){
     }
     const hh=x=>num(half(x))+' h';$('ra').textContent=hh(amb);$('rs').textContent=hh(sense);
     week($('wa1'),bat?6:cls/S.d,amb);week($('ws1'),0,sense);
-    $('rat').textContent=bat?t(`Al dia, ${S.w} dies per setmana, a part de les classes.`,`Al día, ${S.w} días por semana, aparte de las clases.`):t(`Al dia, ${S.w} dies per setmana, a part de les ${cls} hores de classe.`,`Al día, ${S.w} días por semana, aparte de las ${cls} horas de clase.`);
-    $('rst').textContent=bat?t('Al dia, quan ja no tens classe i prepares els exàmens.','Al día, cuando ya no tienes clase y preparas los exámenes.'):t('Al dia, si no tens classe: exàmens, ponts o festes que aprofites.','Al día, si no tienes clase: exámenes, puentes o fiestas que aprovechas.');
+    const tot=Math.round(bat?0:V.reduce((a,x)=>a+x[1]*[25,27.5,30][x[2]-1],0)/(tri()?38/3:19)),dd=n=>n===1?t('dia','día'):t('dies','días'),li=(a,b)=>{const e=el('li');e.append(el('span',a),el('b',b));return e};
+    $('rat').textContent=bat?t('A més de les hores d’institut.','Además de las horas de instituto.'):t(`A més de ${num(half(cls/S.d))} h de classe els dies que hi vas.`,`Además de ${num(half(cls/S.d))} h de clase los días que vas.`);
+    $('rst').textContent=t('Quan prepares exàmens o tens festa.','Cuando preparas exámenes o tienes fiesta.');
+    $('eq').replaceChildren(...(bat?[li(t('Referència per preparar la selectivitat, segons quant et costen','Referencia para preparar la selectividad, según cuánto te cuestan'),hh(sense)+t(' al dia',' al día')),li(t('Quan tens classe, en deixem un 60 %','Cuando tienes clase, dejamos un 60 %'),hh(amb)+t(' al dia',' al día'))]
+      :[li(t('Feina que donen aquests crèdits cada setmana','Trabajo que dan estos créditos cada semana'),tot+' h'),li(t('Menys les hores que ja fas a classe','Menos las horas que ya haces en clase'),'− '+cls+' h'),li(t('Queda per estudiar pel teu compte','Queda para estudiar por tu cuenta'),Math.max(0,tot-cls)+' h'),li(t(`Repartit entre ${S.w} ${dd(S.w)}`,`Repartido entre ${S.w} ${dd(S.w)}`),hh(amb)+t(' al dia',' al día')),li(t(`Si no tens classe, ${tot} h entre ${S.w} ${dd(S.w)}`,`Si no tienes clase, ${tot} h entre ${S.w} ${dd(S.w)}`),hh(sense)+t(' al dia',' al día'))]));
+    $('pill').textContent=t(`${hh(amb)} al dia amb classe · ${hh(sense)} sense`,`${hh(amb)} al día con clase · ${hh(sense)} sin`);
     $('avis').textContent=sense>8||amb>6?t('És molta estona. Reparteix-ho en més dies, treu una assignatura o revisa els números.','Es mucho rato. Repártelo en más días, quita una asignatura o revisa los números.'):bat?t('Són hores a ull. Si avui en fas una, comença per fer-ne una i mitja.','Son horas a ojo. Si hoy haces una, empieza por hacer una y media.'):t('Són hores a ull, sobre el paper. Hi compten l’estudi, els treballs i les pràctiques de casa.','Son horas a ojo, sobre el papel. Cuentan el estudio, los trabajos y las prácticas de casa.');
     const mx=Math.max(...part);$('parts').replaceChildren(...V.map((x,i)=>[x,part[i],S.s.indexOf(x)]).sort((a,b)=>b[1]-a[1]).map(([x,p,k])=>{const li=el('li'),d=el('div'),b=el('i');d.append(el('span',x[0]||'…'),el('b',hh(p)));b.style.width=Math.max(4,p/mx*100)+'%';b.style.background=COL[k%8];li.append(d,b);return li}));
     const top=[...V].sort((a,b)=>b[2]-a[2]).slice(0,4).map(x=>[(x[0]||'…').slice(0,28),x[2]]),h=clamp(half(amb),1,8);$('fes').onclick=()=>keep('pla'+(es?'-es':''),{i:'17:00',h,r:Math.floor(h*60*.17/5)*5,o:'classic',s:top});
   }
   ['uni','bat'].forEach(m=>$('n-'+m).addEventListener('click',()=>{if(S.m!==m){S.m=m;load();sel()}}));
   $('cu1').addEventListener('change',async()=>{S.u=$('cu1').value;S.g='';S.c=S.p=0;await get(S.u);if(S.u!==$('cu1').value)return;load();sel()});$('cu2').addEventListener('change',()=>{S.g=$('cu2').value;S.c=S.p=0;load();sel()});
-  $('di2').addEventListener('input',()=>{S.d=+$('di2').value;calc()});$('di3').addEventListener('input',()=>{S.w=+$('di3').value;calc()});$('hc').addEventListener('input',()=>{S.h=+$('hc').value;calc()});
+  $('di2').addEventListener('input',()=>{const v=+$('di2').value;if($('di2').value!==''&&v>=1&&v<=6){S.d=v;calc()}});$('di3').addEventListener('input',()=>{const v=+$('di3').value;if($('di3').value!==''&&v>=1&&v<=7){S.w=v;calc()}});$('hc').addEventListener('input',()=>{const v=+$('hc').value;if($('hc').value!==''&&v>=0&&v<=40){S.h=v;calc()}});
   $('mes').addEventListener('click',()=>{S.s.push(['',6,2]);rows();all('#asg li').pop().querySelector('input').focus()});
   function goog(){$('goog').href='https://www.google.com/search?q='+encodeURIComponent(t('pla d’estudis assignatures crèdits ','plan de estudios asignaturas créditos ')+($('fc').value.trim()+' '+$('fu').value.trim()).trim())}
   ['fu','fc'].forEach(i=>$(i).addEventListener('input',goog));
   // Llegeix línies com «Càlcul I 6», «Càlcul I (6 ECTS)» o «Càlcul I, 7,5 crèdits»
   $('llegeix').addEventListener('click',()=>{const L=$('enganxa').value.split(/\n/).map(l=>{const m=l.trim().match(/^(.*?)[\s,;:|(–-]+(\d{1,2}(?:[.,]\d)?)\s*(?:ects|cr[eèé]dit\w*|cr\.?)?\)?\.?$/i);return m&&m[1].trim()?[m[1].trim().slice(0,70),clamp(+m[2].replace(',','.'),1,30),2]:l.trim()?[l.trim().slice(0,70),6,2]:null}).filter(Boolean).slice(0,12);if(L.length){S.s=L;rows();$('asg').scrollIntoView({block:'center'})}});
   get(S.u).then(()=>{if(S.u&&S.u!=='x'&&S.g&&S.g!=='x'&&!deg()){S.g='';S.c=S.p=0}else if(deg()&&!cur()){S.c=S.p=0;load()}sel()});
-  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,now=new Date();now.setHours(12,0,0,0);
-  const pauDay=new Date(2027,5,1,12);$('ex').value=iso(pauDay>now?pauDay:new Date(+now+60*864e5));$('ex').min=iso(now);
-  const pau=()=>{const [y,m,d]=$('ex').value.split('-').map(Number),n=Math.round((new Date(y,m-1,d,12)-now)/864e5),h=val('hd'),w=val('dw'),s=val('as');
-    if(!(n>0&&h>0&&w>=1&&w<=7&&s>=1))return show($('outp'),'',t('Posa una data futura i omple els tres números.','Pon una fecha futura y rellena los tres números.'));
-    const tot=Math.round(n/7*w*h),wk=Math.floor(n/7);
-    show($('outp'),tot.toLocaleString(es?'es-ES':'ca-ES')+t(' hores per davant',' horas por delante'),t(`Falten ${n} dies${wk>1?` (${wk} setmanes)`:''}. Et toquen unes ${num(Math.round(tot/s))} hores per assignatura.`,`Faltan ${n} días${wk>1?` (${wk} semanas)`:''}. Te tocan unas ${num(Math.round(tot/s))} horas por asignatura.`))};
-  ['ex','hd','dw','as'].forEach(i=>$(i).addEventListener('input',pau));pau();
+  // Compte enrere: el teu examen o la selectivitat, en directe
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,now=new Date(),PAU=new Date(2027,5,1,9),qb=all('#qx button'),KE='examen',se=keep(KE)||{};
+  if(PAU<now)qb[1].hidden=true;let sel1=se.v==='s'&&PAU>now?'s':'e';$('en').value=se.n||'';$('eh').value=se.h||'09:00';$('ex').min=iso(now);$('ex').value=se.d&&se.d>=iso(now)?se.d:iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+14,12));
+  const fita=()=>{if(sel1==='s')return PAU;const [y,m,d]=$('ex').value.split('-').map(Number),[h,mi]=($('eh').value||'09:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+  const U1=t([['dia','dies'],['hora','hores'],['minut','minuts'],['segon','segons']],[['día','días'],['hora','horas'],['minuto','minutos'],['segundo','segundos']]);
+  const seg=()=>{const f=fita(),n=new Date(),ok=!isNaN(f)&&f>n;let D=0,r=0;if(ok){const a=new Date(n);D=Math.max(0,Math.round((Date.UTC(f.getFullYear(),f.getMonth(),f.getDate())-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5));a.setDate(a.getDate()+D);if(a>f){D--;a.setDate(a.getDate()-1)}r=Math.floor((f-a)/1000)}
+    [D,Math.floor(r/3600),Math.floor(r/60)%60,r%60].forEach((v,i)=>{const s=ok?String(v):'–';if($('q'+i).textContent!==s)$('q'+i).textContent=s;$('u'+i).textContent=U1[i][v===1?0:1]});return ok?(f-n)/864e5:0};
+  const pau=()=>{const n=seg(),h=val('hd'),w=val('dw'),s=val('as');keep(KE,{...(keep(KE)||{}),v:sel1,n:$('en').value.trim(),d:$('ex').value,h:$('eh').value});press(qb,qb.find(b=>b.dataset.v===sel1));$('meu').hidden=sel1==='s';$('sele').hidden=sel1!=='s';
+    const nom=$('en').value.trim(),D=Math.floor(n),falta=D<1?t('menys d’un dia','menos de un día'):D===1?t('1 dia','1 día'):t(`${D} dies`,`${D} días`),que=sel1==='s'?t('per a la selectivitat','para la selectividad'):nom?t(`per a l’examen de ${nom}`,`para el examen de ${nom}`):t('per a l’examen','para el examen');
+    $('exw').hidden=!n;wapp($('exw'),t(`${D===1||D<1?'Queda':'Queden'} ${falta} ${que}. Qui s’hi posa avui?`,`${D<=1?'Queda':'Quedan'} ${falta} ${que}. ¿Quién se pone hoy?`));
+    if(!n)return show($('outp'),'',t('Posa un dia i una hora que encara no hagin passat.','Pon un día y una hora que aún no hayan pasado.'));if(!(h>0&&w>=1&&w<=7&&s>=1))return;
+    const tot=Math.max(1,Math.round(n/7*w*h));show($('outp'),tot.toLocaleString(es?'es-ES':'ca-ES')+(tot===1?t(' hora d’estudi',' hora de estudio'):t(' hores d’estudi',' horas de estudio')),s>1?t(`Unes ${num(Math.round(tot/s*2)/2)} hores per assignatura.`,`Unas ${num(Math.round(tot/s*2)/2)} horas por asignatura.`):t(`Si estudies ${h} h al dia, ${w} dies per setmana.`,`Si estudias ${h} h al día, ${w} días por semana.`))};
+  qb.forEach(b=>b.addEventListener('click',()=>{sel1=b.dataset.v;pau()}));['en','ex','eh','hd','dw','as'].forEach(i=>$(i).addEventListener('input',pau));pau();setInterval(()=>{if(!document.hidden)seg()},1000);
 
-  // Repàs: 20-40 % del temps a una setmana, 5-10 % a un any (Cepeda 2008); entremig, interpolat
-  const rep=()=>{const n=+$('gap').value,k=Math.min(1,Math.max(0,Math.log(n/7)/Math.log(365/7))),lo=Math.max(1,Math.round(n*.2*Math.pow(.25,k))),hi=Math.max(lo,Math.round(n*.4*Math.pow(.25,k)));
-    $('gapv').textContent=n+t(' dies',' días');const s=lo===hi?lo:`${lo} o ${hi}`,r=hi-lo>1?`${lo} a ${hi}`:s;show($('outr'),t(`D’aquí a ${r} dies`,`Dentro de ${r} días`).replace(/^(D’aquí a|Dentro de) 1 (dies|días)/,(m,a)=>a+t(' 1 dia',' 1 día')),t('és quan et convé repassar el que has estudiat avui.','es cuando te conviene repasar lo que has estudiado hoy.'));
-    $('mark').style.left=Math.max(14,Math.min(78,(lo+hi)/2/n*100))+'%'};
-  $('gap').addEventListener('input',rep);rep();
+  // Repàs (Cepeda 2008): esperar un 20-40 % del que falta del repàs a l'examen a una setmana, 5-10 % a un any; entremig, interpolat
+  const DAY=864e5,num1=s=>{const [y,m,d]=s.split('-').map(Number);return s?Date.UTC(y,m-1,d)/DAY:NaN},fd=(n,o)=>new Intl.DateTimeFormat(es?'es-ES':'ca-ES',{timeZone:'UTC',...o}).format(new Date(n*DAY)).replace(',',''),llarg=n=>fd(n,{weekday:'long',day:'numeric',month:'long'}),curt=n=>fd(n,{weekday:'short',day:'numeric',month:'short'});
+  let nou=!!se.nou;$('ult').max=iso(now);$('ult').value=se.u&&se.u<=iso(now)?se.u:iso(now);$('rx').min=iso(now);$('rx').value=$('ex').value;
+  const rep=()=>{const avui=num1(iso(new Date())),S=nou?avui:num1($('ult').value),E=num1($('rx').value),fi=E-1,rel=n=>n===avui?t('avui','hoy'):n===avui+1?t('demà','mañana'):llarg(n);
+    keep(KE,{...(keep(KE)||{}),u:$('ult').value,nou});$('nou').setAttribute('aria-pressed',nou);$('ult').disabled=nou;
+    const no=isNaN(E)||E<avui?t('Posa el dia de l’examen: ha de ser avui o més endavant.','Pon el día del examen: tiene que ser hoy o más adelante.'):!nou&&(isNaN(S)||S>avui)?t('Posa un dia que ja hagi passat. Si encara no has estudiat el tema, toca «Encara no l’he estudiat».','Pon un día que ya haya pasado. Si aún no has estudiado el tema, toca «Aún no lo he estudiado».'):E===avui?t('L’examen és avui. Fes una ullada curta al que més et costa i ves-hi tranquil·lament. Molta sort!','El examen es hoy. Échale un vistazo corto a lo que más te cuesta y ve con calma. ¡Mucha suerte!'):'';
+    $('rno').textContent=no;$('rno').hidden=!no;$('rsi').hidden=!!no;if(no)return;
+    const n=E-S,k=Math.min(1,Math.max(0,Math.log(n/7)/Math.log(365/7))),g=f=>{f*=Math.pow(.25,k);return Math.max(1,Math.round(n*f/(1+f)))},dins=x=>Math.min(fi,Math.max(avui,x)),tard=S+g(.4)<avui,A=dins(S+g(.2)),B=dins(S+g(.4)),just=fi===avui;
+    $('r1').textContent=rel(A);$('r2').textContent=rel(fi);
+    $('r1t').textContent=just?(nou?t('L’examen és demà: estudia primer el més important.','El examen es mañana: estudia primero lo más importante.'):t('L’examen és demà: ves directe al que no et surt.','El examen es mañana: ve directo a lo que no te sale.')):tard?t('Ja fa dies que el vas estudiar. Com més aviat t’hi posis, millor.','Hace días que lo estudiaste. Cuanto antes te pongas, mejor.'):B>A?t(`Com a molt tard, ${rel(B)}.`,`Como muy tarde, ${rel(B)}.`):t('És el millor moment: ni massa aviat ni massa tard.','Es el mejor momento: ni demasiado pronto ni demasiado tarde.');
+    $('r2t').textContent=t('El dia abans de l’examen. I a dormir d’hora.','El día antes del examen. Y a dormir pronto.');
+    const L=[],nom=$('en').value.trim(),M=Math.min(3,Math.floor((fi-B)/14)),posa=(d,a,b,r)=>L.push([d,a,b,r]);
+    if(nou)posa(avui,t('Estudia el tema','Estudia el tema'),just?t('Només el més important.','Solo lo más importante.'):t('Per primera vegada, amb calma.','Por primera vez, con calma.'),1);else posa(S,t('Vas estudiar el tema','Estudiaste el tema'),'',1);
+    if(A<fi)posa(A,t('Mira-te’l','Míratelo'),t('Tanca els apunts i escriu el que recordis. Després mira què t’has deixat.','Cierra los apuntes y escribe lo que recuerdes. Después mira qué te has dejado.'));
+    for(let i=1;i<=M;i++)posa(Math.round(B+(fi-B)*i/(M+1)),t('Torna-hi un moment','Vuelve un momento'),t('Només el que l’última vegada no et va sortir.','Solo lo que la última vez no te salió.'));
+    posa(fi,t('Acaba de repassar','Acaba de repasar'),t('Fes-te preguntes com si fos l’examen.','Hazte preguntas como si fuera el examen.'));posa(E,nom?t(`Examen de ${nom}`,`Examen de ${nom}`):t('Examen','Examen'),'',1);
+    $('rtl').replaceChildren(...L.map(([d,a,b,r])=>{const l=el('li'),x=el('div');if(r)l.className='r';const m=el('time',d===avui?t('Avui','Hoy'):curt(d));m.dateTime=new Date(d*DAY).toISOString().slice(0,10);x.append(el('b',a));if(b)x.append(el('p',b));l.append(m,x);return l}))};
+  $('ult').addEventListener('input',rep);$('nou').addEventListener('click',()=>{nou=!nou;rep()});$('en').addEventListener('input',rep);
+  $('ex').addEventListener('input',()=>{$('rx').value=$('ex').value;rep()});$('rx').addEventListener('input',()=>{$('ex').value=$('rx').value;pau();rep()});rep();
 }
 
 // --- Cronòmetre curt, estat d'ànim, excuses i llistes ---
@@ -257,7 +284,6 @@ if($('roda')){
 }
 
 // --- Motivació ---
-const wapp=(a,txt)=>{a.href='https://wa.me/?text='+encodeURIComponent(txt+'\n'+document.querySelector('link[rel=canonical]').href)};
 const barreja=n=>Array.from({length:n},(_,i)=>i).sort(()=>Math.random()-.5);
 if($('tela')){
   const F=t(['Si llegeixes això, no estàs estudiant.','Deu minuts. Després ja veurem.','Deixa el mòbil i torna als apunts.','El sofà no marxa. L’examen, tampoc.','Avui una mica. Demà una altra.','El teu jo de demà t’està mirant.','No cal tenir-ne ganes. Cal començar.','Un tema menys és un tema menys.','Primer una pàgina. Després, la resta.','Què hi fas, aquí?','El juny arriba igual.','Els teus amics ja han començat.'],
