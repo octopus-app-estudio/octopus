@@ -142,7 +142,9 @@ if($('calc')){
     $('font').hidden=S.m!=='uni'||!d;if(d){$('fonta').href=d.f;$('fonta').textContent=`${uni().n}, ${d.n}`;$('nul').hidden=!nul}
     if(fora&&uni()&&!$('fu').value)$('fu').value=uni().n;goog();
     // Optatives i assignatures sense període: s'afegeixen amb un toc
-    fix0=S.m==='uni'&&c&&c.s||[];opt0=S.m==='uni'&&c&&c.o||[];$('fixa').hidden=!fix0.length;$('fixt').textContent=c&&c.p&&c.p.some(x=>x.length)?t('Fas alguna d’aquestes ara?','¿Haces alguna de estas ahora?'):t('Quines fas ara?','¿Cuáles haces ahora?');
+    fix0=S.m==='uni'&&c&&c.s||[];opt0=[];if(S.m==='uni'&&c){const vist=new Set([...(c.p||[]).flat(),...fix0].map(x=>x[0]));for(const x of [...c.o||[],...d.cursos.filter(k=>k!==c).flatMap(k=>[...(k.p||[]).flat(),...k.s||[],...k.o||[]])])if(!vist.has(x[0])){vist.add(x[0]);opt0.push(x)}
+      // Les de l'altre quadrimestre del mateix curs també es poden afegir
+      for(const x of (c.p||[]).filter((_,i)=>i!==S.p).flat())opt0.push(x)}$('fixa').hidden=!fix0.length;$('fixt').textContent=c&&c.p&&c.p.some(x=>x.length)?t('Fas alguna d’aquestes ara?','¿Haces alguna de estas ahora?'):t('Quines fas ara?','¿Cuáles haces ahora?');
     $('opta').hidden=!opt0.length;$('optq').value='';$('optf').hidden=opt0.length<13;
     rows();
   }
