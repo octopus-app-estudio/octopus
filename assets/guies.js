@@ -201,8 +201,8 @@ if($('calc')){
   $('gap').addEventListener('input',rep);rep();
 }
 
-// --- Sense ganes ---
-if($('mood')){
+// --- Cronòmetre curt, estat d'ànim, excuses i llistes ---
+if($('clock')){
   const M=t({
     inici:['No saps per on començar','La tasca és massa vaga. «Estudiar història» no es pot fer; «llegir la pàgina 40 i escriure tres idees» sí.','Escriu en un paper el primer pas, tan petit que faci riure. Obre la llibreta per aquella pàgina.',2],
     molt:['Se’t fa una muntanya','Mires tot el temari de cop i el cap et diu que fugis. És normal: ningú no estudia un temari, s’estudia una pàgina.','Tapa la resta. Tria un sol apartat i oblida’t de tots els altres fins que soni el temps.',10],
@@ -218,19 +218,84 @@ if($('mood')){
     mobil:['El móvil te gana','No es que tengas poca voluntad: está hecho para ganarte. No luches, aléjalo.','Llévalo a otra habitación ahora mismo. Si no puedes, notificaciones fuera y al fondo de la mochila.',25],
     por:['Tienes miedo de no aprobar','Cuando algo asusta, la cabeza busca cualquier excusa para no mirarlo. Mirarlo un rato lo hace más pequeño.','Haz un ejercicio de un examen antiguo, con los apuntes al lado. No cuenta para nota: solo es para ver cómo es.',10]
   });
-  const bs=all('#mood button');let min=10,left=600,end=0,iv=null,goal=600;
-  const pick=b=>{press(bs,b);const [a,w,d,m]=M[b.dataset.v];$('ah').textContent=a;$('aw').textContent=w;$('ad').textContent=d;$('ago').textContent=t(`Posa ${m} minuts i comença`,`Pon ${m} minutos y empieza`);$('ago').dataset.m=m};
-  bs.forEach(b=>b.addEventListener('click',()=>pick(b)));pick(bs[0]);
-  const ms=all('#mins button'),title=document.title,fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  const ms=all('#mins button'),mini=$('mini'),title=document.title,fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;let left=600,end=0,iv=null,goal=600;
   const paint=()=>{$('clock').textContent=fmt(left);$('fill').style.transform=`scaleX(${1-left/goal})`;document.title=iv?fmt(left)+' · Octopus':title;$('run').textContent=iv?t('Pausa','Pausa'):left===0?t('10 minuts més','10 minutos más'):left<goal?t('Continua','Sigue'):t('Comença','Empieza')};
   const talk=()=>{const p=1-left/goal;$('say').textContent=left===0?t('Fet. El més difícil ja ho has passat. Pares aquí o en fem deu més?','Hecho. Lo más difícil ya ha pasado. ¿Paras aquí o hacemos diez más?'):!iv?(p?t('En pausa. T’espero, però no gaire.','En pausa. Te espero, pero no mucho.'):t('Quan el posis en marxa, no toquis res més que els apunts.','Cuando lo pongas en marcha, no toques nada más que los apuntes.')):p<.25?t('Ja hi ets. Ara no miris el rellotge.','Ya estás. Ahora no mires el reloj.'):p<.6?t('Vas bé. Si et ve al cap una altra cosa, apunta-la i segueix.','Vas bien. Si te viene otra cosa a la cabeza, apúntala y sigue.'):t('Queda poc. Acaba el que tens a mitges.','Queda poco. Acaba lo que tienes a medias.')};
   const stop=()=>{clearInterval(iv);iv=null},tick=()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){stop()}paint();talk()};
   const start=()=>{end=Date.now()+left*1000;clearInterval(iv);iv=setInterval(tick,250);tick()};
-  const set=m=>{stop();min=m;goal=left=m*60;press(ms,ms.find(b=>+b.dataset.m===m)||null);paint();talk()};
-  ms.forEach(b=>b.addEventListener('click',()=>set(+b.dataset.m)));$('run').addEventListener('click',()=>{if(iv){stop();paint();talk()}else{if(left===0)set(10);start()}});
-  $('ago').addEventListener('click',()=>{set(+$('ago').dataset.m);start();$('crono').scrollIntoView()});set(10);
-  all('.flip button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('.f').setAttribute('aria-hidden',on);b.querySelector('.b').setAttribute('aria-hidden',!on)}));
-  const ck=all('.ticks input'),cnt=()=>{const n=ck.filter(c=>c.checked).length;$('tk').textContent=n===ck.length?t('Tot a punt. Ja no tens excusa.','Todo listo. Ya no tienes excusa.'):t(`${n} de ${ck.length} fets`,`${n} de ${ck.length} hechos`)};ck.forEach(c=>c.addEventListener('change',cnt));cnt();
+  const set=m=>{stop();goal=left=m*60;press(ms,ms.find(b=>+b.dataset.m===m)||null);paint();talk()};
+  ms.forEach(b=>b.addEventListener('click',()=>set(+b.dataset.m)));$('run').addEventListener('click',()=>{if(iv){stop();paint();talk()}else{if(left===0)set(10);start()}});set(10);
+  if($('mood')){
+    const bs=all('#mood button'),idle=on=>{mini.hidden=on;$('run').hidden=on;$('ago').hidden=!on};
+    const pick=b=>{press(bs,b);const [a,w,d,m]=M[b.dataset.v];$('ah').textContent=a;$('aw').textContent=w;$('ad').textContent=d;$('ago').textContent=t(`Posa ${m} minuts i comença`,`Pon ${m} minutos y empieza`);$('ago').dataset.m=m;stop();paint();idle(true)};
+    bs.forEach(b=>b.addEventListener('click',()=>pick(b)));pick(bs[0]);$('ago').addEventListener('click',()=>{set(+$('ago').dataset.m);start();idle(false);$('run').focus({preventScroll:true})});
+  }
+}
+all('.flip button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('.f').setAttribute('aria-hidden',on);b.querySelector('.b').setAttribute('aria-hidden',!on)}));
+{const ck=all('.ticks input'),cnt=()=>{const n=ck.filter(c=>c.checked).length;$('tk').textContent=n===ck.length?t('Tot a punt. Ja no tens excusa.','Todo listo. Ya no tienes excusa.'):t(`${n} de ${ck.length} fets`,`${n} de ${ck.length} hechos`)};ck.forEach(c=>c.addEventListener('change',cnt));if(ck.length)cnt();}
+
+// --- Motivació ---
+const wapp=(a,txt)=>{a.href='https://wa.me/?text='+encodeURIComponent(txt+'\n'+document.querySelector('link[rel=canonical]').href)};
+const barreja=n=>Array.from({length:n},(_,i)=>i).sort(()=>Math.random()-.5);
+if($('tela')){
+  const F=t(['Si llegeixes això, no estàs estudiant.','Deu minuts. Després ja veurem.','Deixa el mòbil i torna als apunts.','El sofà no marxa. L’examen, tampoc.','Avui una mica. Demà una altra.','El teu jo de demà t’està mirant.','No cal tenir-ne ganes. Cal començar.','Un tema menys és un tema menys.','Primer una pàgina. Després, la resta.','Què hi fas, aquí?','El juny arriba igual.','Els teus amics ja han començat.'],
+    ['Si lees esto, no estás estudiando.','Diez minutos. Luego ya veremos.','Deja el móvil y vuelve a los apuntes.','El sofá no se va. El examen, tampoco.','Hoy un poco. Mañana otro.','Tu yo de mañana te está mirando.','No hace falta tener ganas. Hace falta empezar.','Un tema menos es un tema menos.','Primero una página. Luego, el resto.','¿Qué haces aquí?','Junio llega igual.','Tus amigos ya han empezado.']);
+  const cv=$('tela'),x=cv.getContext('2d'),W=1179,H=2556,mb=all('#mostres button');let q=0,bg='#b1e2d7',fg='#10201d',file=null,im=null,job=0;
+  const pic=u=>new Promise((r,e)=>{const i=new Image();i.onload=()=>r(i);i.onerror=e;i.src=u});
+  const draw=()=>{const me=++job;file=null;x.fillStyle=bg;x.fillRect(0,0,W,H);
+    const txt=$('fr').value.trim()||F[q];let sz=132,L;x.textAlign='center';x.textBaseline='alphabetic';if('letterSpacing' in x)x.letterSpacing='-4px';
+    for(;;sz-=6){x.font=`700 ${sz}px Sora,sans-serif`;L=[];let l='';for(const w of txt.split(/\s+/)){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>960){L.push(l);l=w}else l=n}L.push(l);if(sz<60||L.length<=4&&L.every(a=>x.measureText(a).width<=960))break}
+    x.fillStyle=fg;const y=1090-(L.length*sz*1.14)/2+sz*.8;L.forEach((a,i)=>x.fillText(a,W/2,y+i*sz*1.14));
+    if(im){const [lo,ar,ey]=im,w=1000,h=w*1300/1066,X=(W-w)/2,Y=H-h*.84;x.drawImage(lo,X,Y,w,h);x.drawImage(ar,0,442,1066,442,X,Y,w,h*.34);
+      const d=w*.0889,k=d*.855;[.3908,.5198].forEach((p,i)=>x.drawImage(ey,i*140,0,140,140,X+w*p+(d-k)/2,Y+h*.2086+(d-k)/2,k,k))}
+    setTimeout(()=>me===job&&cv.toBlob(b=>{if(b&&me===job)file=new File([b],'octopus-fons.png',{type:'image/png'})},'image/png'),250)};
+  const put=()=>{$('fr').value=F[q];draw()};$('fr2').addEventListener('click',()=>{q=(q+1)%F.length;put()});$('fr').addEventListener('input',draw);
+  mb.forEach(b=>b.addEventListener('click',()=>{press(mb,b);bg=b.dataset.b;fg=b.dataset.t;draw()}));
+  const up=document.querySelector('.pop .low').getAttribute('src').replace('pop-baix.webp','');put();
+  Promise.all([pic(up+'pop-baix.webp'),pic(up+'pop-dalt.webp'),pic(up+'ulls.webp'),document.fonts.load('700 100px Sora')]).then(r=>{im=r;draw()}).catch(()=>{});
+  $('desa').addEventListener('click',async()=>{const msg=s=>$('desat').textContent=s;if(!file)return msg(t('Un segon, que l’estic pintant. Torna-ho a prémer.','Un segundo, que lo estoy pintando. Vuelve a pulsar.'));
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});msg(t('Si l’has desat, posa’l des de les fotos: Compartir, Fons de pantalla.','Si lo has guardado, ponlo desde las fotos: Compartir, Fondo de pantalla.'));return}catch(e){if(e.name==='AbortError')return}}
+    const a=el('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);msg(t('Desat a les descàrregues.','Guardado en las descargas.'))});
+
+  const A=t(['aquell pòdcast que t’enganxa','el cafè bo','la teva llista de cançons preferida','les galetes de xocolata','la manta i el te','la cafeteria maca','els retoladors bons','quedar amb qui et cau millor de classe'],['ese pódcast que te engancha','el café bueno','tu lista de canciones favorita','las galletas de chocolate','la manta y el té','la cafetería bonita','los rotuladores buenos','quedar con quien mejor te cae de clase']),
+    Z=t(['passes apunts en net','fas targetes de vocabulari','repasses el tema d’ahir','fas exercicis que ja saps fer','ordenes els apunts de la setmana','corregeixes un examen antic','prepares la bibliografia','fas esquemes'],['pasas apuntes a limpio','haces tarjetas de vocabulario','repasas el tema de ayer','haces ejercicios que ya sabes hacer','ordenas los apuntes de la semana','corriges un examen antiguo','preparas la bibliografía','haces esquemas']);
+  let a=[],z=[];const gira=()=>{if(!a.length)a=barreja(A.length);if(!z.length)z=barreja(Z.length);$('sa').textContent=A[a.pop()];$('sb').textContent=Z[z.pop()];if(!calm)[$('sa'),$('sb')].forEach((e,i)=>e.animate([{transform:'translateY(-60%)',opacity:0},{transform:'none',opacity:1}],{duration:380+i*160,easing:'cubic-bezier(.3,1.5,.5,1)'}))};$('gira').addEventListener('click',gira);gira();
+
+  const g1=all('#ap1 button'),g2=all('#ap2 button'),on=g=>g.find(b=>b.getAttribute('aria-pressed')==='true').textContent,bet=()=>{const r=on(g1),s=t(`T’hi apostes alguna cosa?\nRepte: ${r[0].toLowerCase()+r.slice(1)}.\nQui perd, ${on(g2)}.\nCada dia ens enviem què hem fet. T’hi atreveixes?`,`¿Te apuestas algo?\nReto: ${r[0].toLowerCase()+r.slice(1)}.\nQuien pierde, ${on(g2)}.\nCada día nos mandamos qué hemos hecho. ¿Te atreves?`);$('apm').textContent=s;wapp($('apw'),s)};
+  [g1,g2].forEach(g=>g.forEach(b=>b.addEventListener('click',()=>{press(g,b);bet()})));bet();
+
+  // Cadena: les tres últimes setmanes, de dilluns a diumenge
+  const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),S=new Set(keep('cadena')||[]);
+  const cad=()=>{const now=plus(new Date(),0),ini=plus(now,-((now.getDay()+6)%7)-14),N=t(['Dl','Dt','Dc','Dj','Dv','Ds','Dg'],['L','M','X','J','V','S','D']);
+    let r=0;for(let i=S.has(key(now))?0:1;S.has(key(plus(now,-i)));i++)r++;
+    $('ratxa').textContent=!r?t('Encara no en portes cap. Marca avui.','Aún no llevas ninguno. Marca hoy.'):S.has(key(now))?t(`Portes ${r} ${r>1?'dies seguits':'dia'}. ${r>6?'Això ja és un costum.':'Fins demà.'}`,`Llevas ${r} ${r>1?'días seguidos':'día'}. ${r>6?'Esto ya es una costumbre.':'Hasta mañana.'}`):t(`Portes ${r} ${r>1?'dies seguits':'dia'}. Avui encara no l’has marcat.`,`Llevas ${r} ${r>1?'días seguidos':'día'}. Hoy aún no lo has marcado.`);
+    $('dgrid').replaceChildren(...N.map(n=>el('b',n)),...Array.from({length:21},(_,i)=>{const d=plus(ini,i),k=key(d),b=el('button',d.getDate()),fut=d>now;b.type='button';b.disabled=fut;b.setAttribute('aria-pressed',S.has(k));b.setAttribute('aria-label',d.toLocaleDateString(es?'es-ES':'ca-ES',{weekday:'long',day:'numeric',month:'long'}));if(k===key(now))b.className='avui';
+      b.addEventListener('click',()=>{S.has(k)?S.delete(k):S.add(k);keep('cadena',[...S].slice(-400));cad();$('dgrid').children[7+i].focus({preventScroll:true})});return b}))};cad();
+}
+
+// --- Excuses ---
+if($('torre')){
+  const ct=$('ct'),cd=$('cd'),cw=$('cw'),per=(n,d)=>{const v=n/d;return v>=1?`${num(v)} ${v===1?t('tema al dia','tema al día'):t('temes al dia','temas al día')}`:t(`1 tema cada ${num(d/n)} dies`,`1 tema cada ${num(d/n)} días`)};
+  const cost=()=>{const n=+ct.value,d=+cd.value;cw.max=d-1;const w=Math.min(+cw.value,d-1),a=n/d,b=n/(d-w);$('ctv').textContent=n;$('cdv').textContent=d;$('cwv').textContent=w;
+    $('c0').textContent=per(n,d);$('c1').textContent=per(n,d-w);$('c1l').textContent=w?t(`Si esperes ${w} ${w>1?'dies':'dia'}`,`Si esperas ${w} ${w>1?'días':'día'}`):t('Si esperes…','Si esperas…');
+    $('torre').replaceChildren(...Array.from({length:d},(_,i)=>{const e=el('i');if(i<w)e.className='z';e.style.height=i<w?'6%':Math.max(6,Math.min(1,b/a/5)*100)+'%';return e}));
+    const x=b/a;$('cs').textContent=!w?t('Són els temes de cada dia. Ara prova d’esperar una mica.','Son los temas de cada día. Ahora prueba a esperar un poco.'):x<1.35?t('De moment ho pots salvar. Comença demà com a molt tard.','De momento lo puedes salvar. Empieza mañana como muy tarde.'):x<2?t(`Cada dia et tocarà un ${Math.round((x-1)*100)} % més.`,`Cada día te tocará un ${Math.round((x-1)*100)} % más.`):x<4?t(`Cada dia et tocarà ${num(x)} vegades més feina que si comencessis avui.`,`Cada día te tocará ${num(x)} veces la tarea de empezar hoy.`):t(`${num(x)} vegades la feina d’avui, cada dia. Millor obre la llibreta ara.`,`${num(x)} veces la tarea de hoy, cada día. Mejor abre la libreta ahora.`)};
+  [ct,cd,cw].forEach(e=>e.addEventListener('input',cost));cost();
+
+  const T=t([['El perfecte','No comences perquè vols que surti rodó, i mentre no comences no pot sortir malament.','Fes una versió lletja en vint minuts. Lletja a posta. Demà l’arregles: corregir costa menys que començar.'],['L’espantat','No és que no vulguis: és que et fa por no saber-ne. I com més ho evites, més gran es fa.','Comença per l’exercici més fàcil del tema, amb els apunts oberts. Avui no toca demostrar res.'],['El distret','Tens ganes de fer-ho, però sempre hi ha una cosa que brilla més.','Mòbil a una altra habitació, una sola pestanya i blocs de 25 minuts. Ara, abans de seguir llegint.'],['El de l’últim minut','La pressió t’ha salvat algun cop, i per això hi confies. El dia que dos exàmens caiguin junts, no et salvarà.','Posa’t una data falsa tres dies abans i digues a un amic que aquell dia l’hi ensenyaràs acabat.']],
+    [['El perfecto','No empiezas porque quieres que salga redondo, y mientras no empiezas no puede salir mal.','Haz una versión fea en veinte minutos. Fea a propósito. Mañana la arreglas: corregir cuesta menos que empezar.'],['El asustado','No es que no quieras: es que te da miedo no saber. Y cuanto más lo evitas, más grande se hace.','Empieza por el ejercicio más fácil del tema, con los apuntes abiertos. Hoy no toca demostrar nada.'],['El distraído','Tienes ganas de hacerlo, pero siempre hay algo que brilla más.','Móvil en otra habitación, una sola pestaña y bloques de 25 minutos. Ahora, antes de seguir leyendo.'],['El del último minuto','La presión te ha salvado alguna vez, y por eso confías en ella. El día que dos exámenes caigan juntos, no te salvará.','Ponte una fecha falsa tres días antes y dile a un amigo que ese día se lo enseñarás terminado.']]);
+  const test=()=>{const v=all('#qs input:checked').map(i=>+i.value),n=all('#qs fieldset').length,ok=v.length===n;['th','tw','td'].forEach(i=>$(i).hidden=!ok);$('tp').textContent=ok?t('Ets…','Eres…'):t(`${v.length} de ${n} contestades`,`${v.length} de ${n} contestadas`);
+    if(ok){const c=[0,0,0,0];v.forEach((k,i)=>c[k]+=1+(i===2?.5:0));const [a,b,d]=T[c.indexOf(Math.max(...c))];$('th').textContent=a;$('tw').textContent=b;$('td').textContent=d}};
+  all('#qs input').forEach(i=>{i.checked=false;i.addEventListener('change',test)});test();
+
+  const pac=()=>{const v=i=>$(i).value.trim()||'…',s=t(`Quan ${v('p1')}, aniré a ${v('p2')} i faré ${v('p3')}.`,`Cuando ${v('p1')}, iré a ${v('p2')} y haré ${v('p3')}.`);$('pm').textContent=s;wapp($('pw'),s+t('\nSi no ho faig, tens permís per riure’t de mi.','\nSi no lo hago, tienes permiso para reírte de mí.'))};['p1','p2','p3'].forEach(i=>$(i).addEventListener('input',pac));pac();
+
+  const bb=all('#bg button'),LN=[];for(let i=0;i<4;i++){LN.push([0,1,2,3].map(k=>i*4+k),[0,1,2,3].map(k=>k*4+i))}LN.push([0,5,10,15],[3,6,9,12]);let had=0;
+  const bin=u=>{const m=bb.map(b=>b.getAttribute('aria-pressed')==='true'),n=m.filter(Boolean).length,W=LN.filter(l=>l.every(i=>m[i]));bb.forEach((b,i)=>b.classList.toggle('win',W.some(l=>l.includes(i))));keep('bingo',m.map(Number));
+    $('bt').textContent=W.length?t(`Bingo! ${n} de 16.`,`¡Bingo! ${n} de 16.`):n?t(`${n} de 16. Encara no hi ha línia.`,`${n} de 16. Aún no hay línea.`):t('Cap, de moment.','Ninguna, de momento.');
+    if(u&&W.length>had){say('Bingo!');if(!calm)bb.filter(b=>b.classList.contains('win')).forEach((b,i)=>b.animate([{transform:'none'},{transform:'scale(1.12) rotate(-3deg)'},{transform:'none'}],{duration:420,delay:i*60}))}had=W.length;
+    wapp($('bw'),t(`Bingo d’excuses per no estudiar: n’he fet servir ${n} de 16 aquesta setmana${W.length?', i he fet bingo':''}. I tu?`,`Bingo de excusas para no estudiar: he usado ${n} de 16 esta semana${W.length?', y he hecho bingo':''}. ¿Y tú?`))};
+  const sv=keep('bingo');if(Array.isArray(sv))bb.forEach((b,i)=>b.setAttribute('aria-pressed',!!sv[i]));bb.forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');bin(1)}));$('bx').addEventListener('click',()=>{bb.forEach(b=>b.setAttribute('aria-pressed',false));bin()});bin();
 }
 
 // --- Amb amics ---
