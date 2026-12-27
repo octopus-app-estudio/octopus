@@ -236,6 +236,26 @@ if($('clock')){
 all('.flip button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('.f').setAttribute('aria-hidden',on);b.querySelector('.b').setAttribute('aria-hidden',!on)}));
 {const ck=all('.ticks input'),cnt=()=>{const n=ck.filter(c=>c.checked).length;$('tk').textContent=n===ck.length?t('Tot a punt. Ja no tens excusa.','Todo listo. Ya no tienes excusa.'):t(`${n} de ${ck.length} fets`,`${n} de ${ck.length} hechos`)};ck.forEach(c=>c.addEventListener('change',cnt));if(ck.length)cnt();}
 
+// --- Temporitzador d'estudi: compta amb l'hora real, així no s'atura amb la pantalla bloquejada ni en una altra pestanya ---
+if($('roda')){
+  const bs=all('#tria button'),K='temp',T=document.title,sec=$('crono'),fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`,hora=ms=>new Date(ms).toLocaleTimeString(es?'es-ES':'ca-ES',{hour:'2-digit',minute:'2-digit'});
+  let min=10,left=600,end=0,iv=null,ac=null,wl=null,fi=0;
+  const SAY=t([['Ja hi ets. Ara no miris el rellotge.','Mòbil a la taula, ulls als apunts.'],['Vas bé. Si et ve una altra cosa al cap, apunta-la i segueix.','No toquis res. Això ja rutlla.'],['Ja has passat la meitat.','Més de la meitat. El pop està orgullós.'],['Queda poc. Acaba el que tens a mitges.','Última empenta.']],[['Ya estás. Ahora no mires el reloj.','Móvil en la mesa, ojos en los apuntes.'],['Vas bien. Si te viene otra cosa a la cabeza, apúntala y sigue.','No toques nada. Esto ya funciona.'],['Ya has pasado la mitad.','Más de la mitad. El pulpo está orgulloso.'],['Queda poco. Acaba lo que tienes a medias.','Último empujón.']]);
+  const lock=async()=>{try{if(iv&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null);if(!iv)wl.release()}}catch{wl=null}},free=()=>{if(wl)wl.release().catch(()=>{})};
+  const so=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}},toca=()=>{try{[0,.35,.7,1.4,1.75,2.1].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+d;o.frequency.value=[660,784,988][i%3];o.connect(g).connect(ac.destination);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.32);o.start(s);o.stop(s+.34)})}catch{}if(navigator.vibrate)navigator.vibrate([300,150,300])};
+  const paint=()=>{const g=min*60,p=1-left/g,mig=left<g&&left>0;$('th0').textContent=fmt(left);$('tv').style.strokeDashoffset=100*p;$('tf').textContent=fi?t('Temps!','¡Tiempo!'):iv?t('Acabes a les ','Acabas a las ')+hora(end):mig?t('En pausa','En pausa'):t('minuts','minutos');
+    sec.classList.toggle('on',!!iv);sec.classList.toggle('fi',!!fi);$('tgo').textContent=iv?t('Pausa','Pausa'):fi?t('Una altra ronda','Otra ronda'):mig?t('Continua','Sigue'):t('Comença','Empieza');$('tno').hidden=!mig;document.title=iv?fmt(left)+' · Octopus':fi?t('Temps! · Octopus','¡Tiempo! · Octopus'):T;
+    const s=fi?(Date.now()-fi>9e4?t(`Fet! Has acabat a les ${hora(fi)}.`,`¡Hecho! Has acabado a las ${hora(fi)}.`):t(`Fet! ${min} minuts d’estudi. Aixeca’t, beu aigua i decideix si en vols més.`,`¡Hecho! ${min} minutos de estudio. Levántate, bebe agua y decide si quieres más.`)):iv?SAY[Math.min(3,Math.floor(p*4))][min>10&&Math.floor(p*8)%2]:mig?t('En pausa. T’espero, però no gaire.','En pausa. Te espero, pero no mucho.'):'';if($('tsay').textContent!==s)$('tsay').textContent=s;
+    $('tmh').textContent=fi?t('En vols més? Ara, amb els teus amics','¿Quieres más? Ahora, con tus amigos'):t('Vols estudiar més estona?','¿Quieres estudiar más rato?')};
+  const desa=()=>keep(K,iv?{m:min,e:end}:left<min*60&&left>0?{m:min,l:left}:null),stop=()=>{clearInterval(iv);iv=null;free()};
+  const tick=()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));if(!left&&iv){stop();fi=end;desa();if(Date.now()-end<6e4)toca();say(t('Temps!','¡Tiempo!'))}paint()};
+  const go=()=>{fi=0;end=Date.now()+left*1000;clearInterval(iv);iv=setInterval(tick,250);lock();desa();tick()},set=m=>{stop();fi=0;min=m;left=m*60;press(bs,bs.find(b=>+b.dataset.m===m));desa();paint()};
+  bs.forEach(b=>b.addEventListener('click',()=>set(+b.dataset.m)));$('tno').addEventListener('click',()=>set(min));
+  $('tgo').addEventListener('click',()=>{so();if(iv){tick();if(iv){stop();desa();paint()}}else{if(!left)left=min*60;go()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iv){tick();lock()}});
+  const v=keep(K);set(v&&[10,30,60].includes(v.m)?v.m:10);if(v&&v.e){end=v.e;if(end>Date.now()){left=Math.ceil((end-Date.now())/1000);if(left<=min*60)go();else set(min)}else if(Date.now()-end<36e5){left=0;fi=end;paint()}}else if(v&&v.l>0&&v.l<min*60){left=v.l;desa();paint()}
+}
+
 // --- Motivació ---
 const wapp=(a,txt)=>{a.href='https://wa.me/?text='+encodeURIComponent(txt+'\n'+document.querySelector('link[rel=canonical]').href)};
 const barreja=n=>Array.from({length:n},(_,i)=>i).sort(()=>Math.random()-.5);
