@@ -185,3 +185,14 @@ footer{font-size:14px;color:var(--soft)}footer .in{display:flex;flex-wrap:wrap;j
 @media(max-width:374px){.logo{font-size:0;gap:0}}
 .card.g-excuses img{right:2px}
 .logo i{width:30px;height:28px;background:var(--fosc);-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+
+/* pantalla completa */
+.go svg{flex:none}.gran{position:fixed;inset:0;z-index:50;background:var(--fosc);color:#fff;overflow:hidden}
+.gi{position:absolute;inset:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqh;padding:3cqh 4cqw;text-align:center}
+.gran.on2{color:#fff}.gt{font-size:max(17px,6cqh)!important;line-height:1.2;font-weight:600;color:var(--p)!important;margin:0!important;max-width:80cqw!important;text-wrap:balance}.gs{font-size:max(14px,4.4cqh)!important;line-height:1.3;font-weight:500;min-height:1.3em;color:var(--soft)!important;margin:0!important;max-width:60cqw!important}
+.gn{font-size:min(29cqw,58cqh);line-height:.95;font-weight:700;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.gl{width:min(76cqw,150cqh);height:max(8px,2.4cqh);border-radius:99px;background:var(--dk);overflow:hidden}.gl i{display:block;height:100%;border-radius:99px;background:var(--mint)}
+.g4{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:1.6cqw;width:100%}.g4 div{background:var(--dk);border-radius:4cqh;padding:4cqh 1cqw 4cqh}.g4 div:first-child{background:var(--mint);color:var(--ink)}.g4 b{display:block;font-size:min(12.4cqw,40cqh);line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.g4 span{display:block;font-size:max(14px,min(2.6cqw,6cqh));font-weight:600;margin-top:1.5cqh}
+.gb{display:flex;gap:12px;justify-content:center;position:relative;z-index:1}.gb .go{min-height:max(46px,10cqh);padding:4px max(24px,3.4cqw);font-size:max(16px,4cqh);background:var(--p);color:var(--ink)}.gb .go.alt{background:transparent;color:#fff}
+.gi>img{position:absolute;right:1cqw;bottom:-5cqh;width:auto;height:30cqh}
+.ple,.ple body{overflow:hidden;background:var(--fosc)}
+@media(orientation:portrait) and (pointer:coarse) and (max-width:600px){.gi{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
