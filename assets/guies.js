@@ -37,15 +37,12 @@ const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('
 // El pop: saluda, parla i segueix el dit o el ratolí
 const pop=$('pop');let say=()=>{};
 if(pop){
-  const arms=pop.querySelector('.arms'),body=pop.querySelector('.body'),eyes=all('.eye',pop),bub=$('bub'),lines=JSON.parse(pop.dataset.say);let n=0,wv,bt;
-  const blink=()=>{eyes.forEach(e=>e.classList.add('shut'));setTimeout(()=>eyes.forEach(e=>e.classList.remove('shut')),130)};
-  const wave=()=>{if(calm)return;clearInterval(wv);const W=[0,0,1,2,3,4,4,3,2,1,2,3,4,4,3,2,1];let i=0;wv=setInterval(()=>{arms.style.backgroundPosition=`0 ${W[i++]*25}%`;if(i===W.length)clearInterval(wv)},62)};
+  const body=pop.querySelector('.body'),bub=$('bub'),lines=JSON.parse(pop.dataset.say);let n=0,bt;
   say=x=>{bub.textContent=x;bub.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>bub.classList.remove('on'),2800)};
-  pop.addEventListener('click',()=>{say(lines[1+n++%(lines.length-1)]);blink();wave();if(!calm)body.animate([{transform:'none'},{transform:'scale(1.07,.92)',offset:.18},{transform:'scale(.95,1.07) translateY(-3%)',offset:.45},{transform:'none'}],{duration:620,easing:'ease-out'})});
-  const look=e=>eyes.forEach(y=>{const r=y.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy)||1,m=Math.min(1,l/160)*13;y.firstChild.style.transform=`translate(${dx/l*m}%,${dy/l*m}%)`});
-  for(const k of ['pointermove','pointerdown'])addEventListener(k,look,{passive:true});
-  if(!calm){setInterval(()=>{if(scrollY<innerHeight)blink()},4300);setTimeout(()=>{if(!n){wave();say(lines[0])}},900)}
+  pop.addEventListener('click',()=>{say(lines[1+n++%(lines.length-1)]);if(!calm)body.animate([{transform:'none'},{transform:'scale(1.07,.92)',offset:.18},{transform:'scale(.95,1.07) translateY(-3%)',offset:.45},{transform:'none'}],{duration:620,easing:'ease-out'})});
+  if(!calm&&innerWidth>899)setTimeout(()=>{if(!n)say(lines[0])},900);  // al mòbil taparia el títol
 }
+const aqui=document.querySelector('.menu [aria-current]');if(aqui)document.fonts.ready.then(()=>{const m=aqui.closest('.in');m.scrollLeft=aqui.offsetLeft-(m.clientWidth-aqui.offsetWidth)/2});
 const veu=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('see');veu.unobserve(e.target)}}),{threshold:.08});all('.rv').forEach(e=>veu.observe(e));
 all('[data-copy]').forEach(b=>{const o=b.textContent;b.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($(b.dataset.copy).dataset.text||$(b.dataset.copy).textContent);b.textContent=t('Copiat','Copiado')}catch{b.textContent=t("Selecciona el text i copia'l",'Selecciona el texto y cópialo')}
@@ -314,7 +311,7 @@ if($('roda')){
 
 // --- Motivació ---
 if($('tela')){
-  const cv=$('tela'),x=cv.getContext('2d'),gb=all('#galeria button'),up=document.querySelector('.pop .low').getAttribute('src').replace('pop-baix.webp',''),lletra={},imatge={};let q=0,file=null,job=0;
+  const cv=$('tela'),x=cv.getContext('2d'),gb=all('#galeria button'),up=document.body.dataset.up,lletra={},imatge={};let q=0,file=null,job=0;
   const pic=u=>new Promise((r,e)=>{const i=new Image();i.onload=()=>r(i);i.onerror=e;i.src=u});
   const mostra=()=>{const me=++job,D=FONS[q],txt=$('fr').value.trim(),L=txt?linies(txt):D[es?'es':'ca'];file=null;
     lletra[D.f]??=new FontFace('f-'+D.f,`url(${up}${D.f==='sora'?'assets/sora':'fons/'+D.f}.woff2)`,D.f==='sora'?{weight:'100 800'}:{}).load().then(f=>document.fonts.add(f)).catch(()=>{delete lletra[D.f]});
@@ -353,7 +350,7 @@ if($('torre')){
   const PO=[['perfecte','#4fb8a4','#10201d'],['espantat','#2a1f66','#ffffff'],['distret','#0f6657','#ffffff'],['minut','#ffe1d3','#4a1420']],
     T=t([['el pop perfeccionista','No comences perquè vols que surti rodó, i mentre no comences no pot sortir malament.','Fes una versió lletja en vint minuts. Lletja a posta. Demà l’arregles: corregir costa menys que començar.'],['el pop espantat','No és que no vulguis: és que et fa por no saber-ne. I com més ho evites, més gran es fa.','Comença per l’exercici més fàcil del tema, amb els apunts oberts. Avui no toca demostrar res.'],['el pop distret','Tens ganes de fer-ho, però sempre hi ha una cosa que brilla més.','Mòbil a una altra habitació, una sola pestanya i blocs de 25 minuts. Ara, abans de seguir llegint.'],['el pop d’última hora','La pressió t’ha salvat algun cop, i per això hi confies. El dia que dos exàmens caiguin junts, no et salvarà.','Posa’t una data falsa tres dies abans i digues a un amic que aquell dia l’hi ensenyaràs acabat.']],
     [['el pulpo perfeccionista','No empiezas porque quieres que salga redondo, y mientras no empiezas no puede salir mal.','Haz una versión fea en veinte minutos. Fea a propósito. Mañana la arreglas: corregir cuesta menos que empezar.'],['el pulpo asustado','No es que no quieras: es que te da miedo no saber. Y cuanto más lo evitas, más grande se hace.','Empieza por el ejercicio más fácil del tema, con los apuntes abiertos. Hoy no toca demostrar nada.'],['el pulpo distraído','Tienes ganas de hacerlo, pero siempre hay algo que brilla más.','Móvil en otra habitación, una sola pestaña y bloques de 25 minutos. Ahora, antes de seguir leyendo.'],['el pulpo de última hora','La presión te ha salvado alguna vez, y por eso confías en ella. El día que dos exámenes caigan juntos, no te salvará.','Ponte una fecha falsa tres días antes y dile a un amigo que ese día se lo enseñarás terminado.']]),
-    lloc=document.querySelector('.pop .low').getAttribute('src').replace('pop-baix.webp','')+'fons/',web=document.querySelector('link[rel=canonical]').href;let meu=-1,carta=null;
+    lloc=document.body.dataset.up+'fons/',web=document.querySelector('link[rel=canonical]').href;let meu=-1,carta=null;
   // Imatge de 1080 x 1350 amb el pop, el tipus i l'adreça
   const pinta=async k=>{carta=null;const [id,bg,fg]=PO[k],im=new Image();im.src=`${lloc}pop-${id}.webp`;await Promise.all([im.decode(),document.fonts.load('700 90px Sora')]);const c=el('canvas'),x=c.getContext('2d'),W=1080,H=1350;c.width=W;c.height=H;x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';if('letterSpacing' in x)x.letterSpacing='-3px';
     x.font='600 50px Sora,sans-serif';x.fillText(t('Soc','Soy'),W/2,130);const n=T[k][0];let s=110;do x.font=`700 ${s-=4}px Sora,sans-serif`;while(x.measureText(n).width>W-110);x.fillText(n,W/2,240);x.drawImage(im,115,280,850,850);if('letterSpacing' in x)x.letterSpacing='-1px';
