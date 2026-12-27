@@ -53,12 +53,15 @@ all('[data-copy]').forEach(b=>{const o=b.textContent;b.addEventListener('click',
 // --- Pantalla completa, pantalla encesa i enviar una imatge ---
 const encesa=(()=>{let w=null;const R=new Set(),f=async()=>{try{if(R.size&&!w&&!document.hidden&&navigator.wakeLock){w=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>w=null);if(!R.size)w.release()}else if(!R.size&&w)w.release().catch(()=>{})}catch{w=null}};
   document.addEventListener('visibilitychange',f);return(k,v)=>{v?R.add(k):R.delete(k);f()}})();
-const ampla=(()=>{const g=$('gran');if(!g)return()=>{};let abans=null;const D=document,H=D.documentElement;
-  const tanca=()=>{if(g.hidden)return;g.hidden=true;H.classList.remove('ple');encesa('gran',0);try{screen.orientation.unlock()}catch{}if(D.fullscreenElement)D.exitFullscreen().catch(()=>{});if(abans)abans.focus({preventScroll:true})};
+// Safari a l'iPhone només omple la pantalla amb vídeos. Allà: la pàgina segueix lliscant a sota (això encongeix la barra) i l'adreça passa a ser
+// la de l'eina oberta, perquè en afegir-la a la pantalla d'inici s'obri sola, en gran i sense barres
+const ampla=(()=>{const g=$('gran');if(!g)return()=>{};let abans=null,adr=null,Y=0;const sola=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,mobil=/iPhone|iPod/.test(navigator.userAgent)&&!g.requestFullscreen&&!sola;
+  const posa=()=>{if(!g.hidden&&adr){const [u,n]=adr();history.replaceState(null,'',location.pathname+u);$('nomapp').content=n}};const D=document,H=D.documentElement;
+  const tanca=()=>{if(g.hidden)return;g.hidden=true;H.classList.remove('ple','llisca');if(adr){history.replaceState(null,'',location.pathname);$('nomapp').content='Octopus'}if(mobil)scrollTo({top:Y,behavior:'instant'});encesa('gran',0);try{screen.orientation.unlock()}catch{}if(D.fullscreenElement)D.exitFullscreen().catch(()=>{});if(abans)abans.focus({preventScroll:true})};
   $('gx').addEventListener('click',tanca);D.addEventListener('fullscreenchange',()=>{if(!D.fullscreenElement)tanca()});
   addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')tanca();if(e.key==='Tab'){const b=all('button',g),i=b.indexOf(D.activeElement);e.preventDefault();b[(i+(e.shiftKey?b.length-1:1))%b.length].focus()}});
-  return async()=>{abans=D.activeElement;g.hidden=false;H.classList.add('ple');encesa('gran',1);g.querySelector('button').focus({preventScroll:true});
-    try{if(g.requestFullscreen){await g.requestFullscreen({navigationUI:'hide'});if(matchMedia('(pointer:coarse)').matches)await screen.orientation.lock('landscape')}}catch{}}})();
+  const obre=async()=>{abans=D.activeElement;Y=scrollY;g.hidden=false;H.classList.add('ple');if(mobil){H.classList.add('llisca');$('gh').hidden=false}posa();encesa('gran',1);g.querySelector('button').focus({preventScroll:true});
+    try{if(g.requestFullscreen){await g.requestFullscreen({navigationUI:'hide'});if(matchMedia('(pointer:coarse)').matches)await screen.orientation.lock('landscape')}}catch{}};obre.adreca=f=>{adr=f;posa()};return obre})();
 // Imatge per compartir: títol, xifra (amb rodona o sense), l'adreça i el pop de la guia. També dibuixa les vistes prèvies (og.cjs)
 const cartell=async({W=1080,H=1080,tit,rod,num:nu,uni='',k})=>{const im=new Image();im.src=`${document.body.dataset.up}pops/${k}.webp?v=${document.body.dataset.v}`;await Promise.all([im.decode(),document.fonts.load('700 90px Sora'),document.fonts.load('600 40px Sora')]);
   const c=el('canvas'),x=c.getContext('2d'),ample=W>H,ink=to('ink');c.width=W;c.height=H;x.fillStyle=to('p');x.fillRect(0,0,W,H);
@@ -255,7 +258,7 @@ if($('calc')){
   if(PAU<now)qb[1].hidden=true;let sel1=se.v==='s'&&PAU>now?'s':'e';$('en').value=se.n||'';$('eh').value=se.h||'09:00';$('ex').min=iso(now);$('ex').value=se.d&&se.d>=iso(now)?se.d:iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+14,12));
   const fita=()=>{if(sel1==='s')return PAU;const [y,m,d]=$('ex').value.split('-').map(Number),[h,mi]=($('eh').value||'09:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
   // Un enllaç compartit porta l'examen a l'adreça (#d=…&n=…): es mostra sense tocar el que cadascú té desat fins que ho canvia
-  let visita=null;try{const q=new URLSearchParams(location.hash.slice(1)),d=q.get('d')||'';if(q.get('pau')&&PAU>now)visita='s';else if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(d)&&new Date(d)>now){visita='e';$('ex').value=d.slice(0,10);$('eh').value=d.slice(11);$('en').value=(q.get('n')||'').slice(0,40)}if(visita)sel1=visita}catch{}
+  let visita=null;try{const q=new URLSearchParams(location.search.slice(1)+'&'+location.hash.slice(1)),d=q.get('d')||'';if(q.get('pau')&&PAU>now)visita='s';else if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(d)&&new Date(d)>now){visita='e';$('ex').value=d.slice(0,10);$('eh').value=d.slice(11);$('en').value=(q.get('n')||'').slice(0,40)}if(visita)sel1=visita}catch{}
   const U1=t([['dia','dies'],['hora','hores'],['minut','minuts'],['segon','segons']],[['día','días'],['hora','horas'],['minuto','minutos'],['segundo','segundos']]);
   const seg=()=>{const f=fita(),n=new Date(),ok=!isNaN(f)&&f>n;let D=0,r=0;if(ok){const a=new Date(n);D=Math.max(0,Math.round((Date.UTC(f.getFullYear(),f.getMonth(),f.getDate())-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5));a.setDate(a.getDate()+D);if(a>f){D--;a.setDate(a.getDate()-1)}r=Math.floor((f-a)/1000)}
     [D,Math.floor(r/3600),Math.floor(r/60)%60,r%60].forEach((v,i)=>{const s=ok?String(v):'–';for(const q of ['q','g'])if($(q+i).textContent!==s)$(q+i).textContent=s;$('u'+i).textContent=$('v'+i).textContent=U1[i][v===1?0:1]});return ok?(f-n)/864e5:0};
@@ -264,7 +267,7 @@ if($('calc')){
     const nom=$('en').value.trim(),D=Math.floor(n),falta=D<1?t('menys d’un dia','menos de un día'):D===1?t('1 dia','1 día'):t(`${D} dies`,`${D} días`),que=sel1==='s'?t('per a la selectivitat','para la selectividad'):nom?t(`per a l’examen de ${nom}`,`para el examen de ${nom}`):t('per a l’examen','para el examen');
     $('exw').hidden=$('exg').hidden=!n;
     const f=fita(),quan=n?f.toLocaleDateString(es?'es-ES':'ca-ES',{weekday:'long',day:'numeric',month:'long'}):'',maj=x=>x&&x[0].toUpperCase()+x.slice(1),titol=sel1==='s'?t('Selectivitat 2027','Selectividad 2027'):nom?`Examen de ${nom}`:t('El meu examen','Mi examen');$('gt').textContent=titol;$('gs').textContent=maj(quan);
-    EX=n?{k:'hores',nom:t('compte-enrere','cuenta-atras'),tit:titol,num:String(D<1?Math.max(1,Math.floor(n*24)):D),uni:D<1?t('hores','horas'):D===1?t('dia','día'):t('dies','días'),txt:t(`${D<=1?'Queda':'Queden'} ${falta} ${que}. Qui s’hi posa avui?`,`${D<=1?'Queda':'Quedan'} ${falta} ${que}. ¿Quién se pone hoy?`),url:sel1==='s'?aprop(t('selectivitat.html','selectividad.html')):aprop(t('compte-enrere.html','cuenta-atras.html'))+`#d=${$('ex').value}T${$('eh').value||'09:00'}`+(nom?'&n='+encodeURIComponent(nom):'')}:null;exPinta();
+    EX=n?{k:'hores',nom:t('compte-enrere','cuenta-atras'),tit:titol,num:String(D<1?Math.max(1,Math.floor(n*24)):D),uni:D<1?t('hores','horas'):D===1?t('dia','día'):t('dies','días'),txt:t(`${D<=1?'Queda':'Queden'} ${falta} ${que}. Qui s’hi posa avui?`,`${D<=1?'Queda':'Quedan'} ${falta} ${que}. ¿Quién se pone hoy?`),url:sel1==='s'?aprop(t('selectivitat.html','selectividad.html')):aprop(t('compte-enrere.html','cuenta-atras.html'))+`#d=${$('ex').value}T${$('eh').value||'09:00'}`+(nom?'&n='+encodeURIComponent(nom):'')}:null;ampla.adreca(()=>sel1==='s'?['?pau=1',titol]:[`?d=${$('ex').value}T${$('eh').value||'09:00'}`+(nom?'#n='+encodeURIComponent(nom):''),titol]);exPinta();
     if(!n)return show($('outp'),'',t('Posa un dia i una hora que encara no hagin passat.','Pon un día y una hora que aún no hayan pasado.'));if(!(h>0&&w>=1&&w<=7&&s>=1))return;
     const tot=Math.max(1,Math.round(n/7*w*h));show($('outp'),tot.toLocaleString(es?'es-ES':'ca-ES')+(tot===1?t(' hora d’estudi',' hora de estudio'):t(' hores d’estudi',' horas de estudio')),s>1?t(`Unes ${num(Math.round(tot/s*2)/2)} hores per assignatura.`,`Unas ${num(Math.round(tot/s*2)/2)} horas por asignatura.`):t(`Si estudies ${h} h al dia, ${w} dies per setmana.`,`Si estudias ${h} h al día, ${w} días por semana.`))};
   qb.forEach(b=>b.addEventListener('click',()=>{sel1=b.dataset.v;visita=null;pau()}));['en','ex','eh'].forEach(i=>$(i).addEventListener('input',()=>visita=null));['en','ex','eh','hd','dw','as'].forEach(i=>$(i).addEventListener('input',pau));pau();setInterval(()=>{if(!document.hidden)seg()},1000);if(visita)ampla();
@@ -343,7 +346,8 @@ if($('roda')){
   $('tgo').addEventListener('click',()=>{so();if(iv){tick();if(iv){stop();desa();paint()}}else{if(!left)left=min*60;go()}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iv){tick();lock()}});
   const v=keep(K);set(v&&[10,30,60].includes(v.m)?v.m:10);if(v&&v.e){end=v.e;if(end>Date.now()){left=Math.ceil((end-Date.now())/1000);if(left<=min*60)go();else set(min)}else if(Date.now()-end<36e5){left=0;fi=end;paint()}}else if(v&&v.l>0&&v.l<min*60){left=v.l;desa();paint()}
-  const q=+(location.hash.match(/^#temps=(10|30|60)$/)||[])[1];if(q){if(!iv)set(q);history.replaceState(null,'',location.pathname+'#crono');ampla()}  // enllaç compartit
+  ampla.adreca(()=>['?temps='+min,t('Temporitzador','Temporizador')]);
+  const q=+((location.search+location.hash).match(/[?#]temps=(10|30|60)\b/)||[])[1];if(q){if(!iv&&!(left<min*60&&min===q))set(q);$('crono').scrollIntoView({behavior:'instant'});ampla()}  // enllaç compartit
 }
 
 // --- Motivació ---
