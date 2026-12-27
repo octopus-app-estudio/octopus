@@ -1,3 +1,32 @@
+// Fons de pantalla: un disseny per frase. Cada imatge (fons/<id>.webp) porta els tentacles amb transparència; el color i la lletra es pinten aquí.
+// b: colors del fons, de dalt a baix · f: lletra · c: color del text i color de la segona frase (les línies que comencen per *) · k: caixa [esquerra, dalt, ample, alt] · m: mida màxima
+const FONS=[
+  {id:'llegeixes',b:['#7ad6c5','#48b09c'],f:'sora',w:800,c:['#10201d','#ffffff'],k:[90,760,1000,760],m:215,lh:.98,e:-.05,ca:['Si llegeixes','això,','*no estàs','*estudiant.'],es:['Si lees','esto,','*no estás','*estudiando.']},
+  {id:'deu',b:['#ffd75e','#ffc531'],f:'dela',c:['#0a4f46','#0a4f46'],k:[90,770,1000,520],m:250,lh:1.02,e:-.03,a:'c',ca:['Deu minuts.','*Després ja veurem.'],es:['Diez minutos.','*Luego ya veremos.']},
+  {id:'mobil',b:['#07110f','#12302b'],f:'syne',c:['#ffffff','#4be3d1'],k:[110,960,960,640],m:210,lh:1,e:-.03,ca:['Deixa','el mòbil','*i torna','*als apunts.'],es:['Deja','el móvil','*y vuelve a','*los apuntes.']},
+  {id:'sofa',b:['#f6eedd','#efe2c8'],f:'anton',u:1,c:['#14302b','#e8604c'],k:[80,740,1020,900],m:330,lh:1.08,e:-.01,fit:1,ca:['El sofà','no marxa.','*L’examen,','*tampoc.'],es:['El sofá','no se va.','*El examen,','*tampoco.']},
+  {id:'mica',b:['#fbcfca','#f3a9a4'],f:'instrument',c:['#5e1422','#c22f45'],k:[80,740,1020,860],m:290,lh:.94,e:-.04,ca:['Avui','una mica.','*Demà','*una altra.'],es:['Hoy','un poco.','*Mañana','*otro.']},
+  {id:'mirant',b:['#020606','#071614'],f:'sora',w:300,c:['#d8fff8','#4be3d1'],k:[100,800,980,560],m:150,lh:1.12,e:-.05,a:'c',ca:['El teu jo de demà','*t’està mirant.'],es:['Tu yo de mañana','*te está mirando.']},
+  {id:'ganes',b:['#090d1f','#1b1440'],f:'unbounded',c:['#ffffff','#a9b8ff'],k:[90,760,1000,720],m:170,lh:1.08,e:-.05,ca:['No cal','tenir-ne ganes.','*Cal','*començar.'],es:['No hace falta','tener ganas.','*Hace falta','*empezar.']},
+  {id:'menys',b:['#bcaafb','#9c86f0'],f:'bagel',c:['#24157a','#ffffff'],k:[90,760,1000,760],m:260,lh:.98,e:-.02,ca:['Un tema','menys','*és un tema','*menys.'],es:['Un tema','menos','*es un tema','*menos.']},
+  {id:'pagina',b:['#fbf9f2','#f3efe2'],q:'#cfe3ee',f:'caveat',c:['#14302b','#e8604c'],k:[130,770,950,760],m:260,lh:.92,e:-.02,r:-4,ca:['Primer','una pàgina.','*Després,','*la resta.'],es:['Primero','una página.','*Luego,','*el resto.']},
+  {id:'aqui',b:['#0f6657','#0a4a40'],f:'archivo',c:['#ffffff','#ffffff'],k:[90,860,1000,800],m:330,lh:.96,e:-.05,a:'c',ca:['Què','hi fas,','aquí?'],es:['¿Qué','haces','aquí?']},
+  {id:'juny',b:['#ffd27a','#ff8f5a'],sol:['#ff5f57',590,1620,430],f:'shrikhand',c:['#2a1440','#2a1440'],k:[90,760,1000,560],m:290,lh:1.2,e:.012,a:'c',ca:['El juny','arriba igual.'],es:['Junio','llega igual.']},
+  {id:'amics',b:['#0c1a1c','#16342e'],f:'bagel',c:['#ffffff','#ffcf5a'],k:[90,740,1000,800],m:250,lh:1,e:-.02,ca:['Els teus','amics','*ja han','*començat.'],es:['Tus','amigos','*ya han','*empezado.']}];
+const FW=1179,FH=2556;
+// Reparteix una frase pròpia en línies curtes; la segona frase, si n'hi ha, va amb l'altre color
+const linies=txt=>{const p=txt.match(/[^.!?…]+[.!?…]*\s*/g)||[txt],o=[];p.forEach((s,i)=>{const mx=Math.max(11,Math.ceil(txt.length/3.4)),a=i&&i===p.length-1?'*':'';let l='';for(const w of s.trim().split(/\s+/)){const n=l?l+' '+w:w;if(l&&n.length>mx){o.push(a+l);l=w}else l=n}if(l)o.push(a+l)});return o};
+const pintaFons=(x,D,L,im)=>{
+  const g=x.createLinearGradient(0,0,0,FH);g.addColorStop(0,D.b[0]);g.addColorStop(1,D.b[1]);x.setTransform(1,0,0,1,0,0);x.fillStyle=g;x.fillRect(0,0,FW,FH);
+  if(D.q){x.strokeStyle=D.q;x.lineWidth=2.5;x.beginPath();for(let i=59;i<FW;i+=84){x.moveTo(i,0);x.lineTo(i,FH)}for(let i=40;i<FH;i+=84){x.moveTo(0,i);x.lineTo(FW,i)}x.stroke()}
+  if(D.sol){x.fillStyle=D.sol[0];x.beginPath();x.arc(D.sol[1],D.sol[2],D.sol[3],0,7);x.fill()}
+  const [X,Y,A,B]=D.k,T=L.map(l=>{const s=l.replace(/^\*/,'');return D.u?s.toUpperCase():s}),font=s=>{x.font=`${D.w||400} ${s}px "f-${D.f}",Sora,sans-serif`;if('letterSpacing' in x)x.letterSpacing=(s*D.e).toFixed(1)+'px'},ample=(t,s)=>{font(s);return x.measureText(t).width};
+  let S=T.map(t=>Math.min(D.m,D.m*A/ample(t,D.m)));if(!D.fit){const no=['deu','mirant','amics','juny','menys'].includes(D.id),mn=Math.min(...S);if(!no)S=S.map(()=>mn)}
+  const alt=S.reduce((a,s)=>a+s*D.lh,0);if(alt>B)S=S.map(s=>s*B/alt);
+  const text=()=>{x.save();x.textBaseline='alphabetic';x.textAlign=D.a?'center':'left';x.translate(X,Y);if(D.r){x.translate(0,60);x.rotate(D.r*Math.PI/180)}let y=0;T.forEach((t,i)=>{font(S[i]);y+=S[i]*D.lh*(i?1:.86);x.fillStyle=D.c[L[i][0]==='*'?1:0];x.fillText(t,D.a?A/2:0,y)});x.restore()};
+  const art=()=>{if(im)x.drawImage(im,0,FH-FW*im.naturalHeight/im.naturalWidth,FW,FW*im.naturalHeight/im.naturalWidth)};
+  if(D.id==='aqui'){art();text()}else{text();art()}
+};
 {
 const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)],es=document.documentElement.lang==='es',t=(c,e)=>es?e:c;
 const el=(n,txt,cls)=>{const e=document.createElement(n);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -285,21 +314,16 @@ if($('roda')){
 
 // --- Motivació ---
 if($('tela')){
-  const F=t(['Si llegeixes això, no estàs estudiant.','Deu minuts. Després ja veurem.','Deixa el mòbil i torna als apunts.','El sofà no marxa. L’examen, tampoc.','Avui una mica. Demà una altra.','El teu jo de demà t’està mirant.','No cal tenir-ne ganes. Cal començar.','Un tema menys és un tema menys.','Primer una pàgina. Després, la resta.','Què hi fas, aquí?','El juny arriba igual.','Els teus amics ja han començat.'],
-    ['Si lees esto, no estás estudiando.','Diez minutos. Luego ya veremos.','Deja el móvil y vuelve a los apuntes.','El sofá no se va. El examen, tampoco.','Hoy un poco. Mañana otro.','Tu yo de mañana te está mirando.','No hace falta tener ganas. Hace falta empezar.','Un tema menos es un tema menos.','Primero una página. Luego, el resto.','¿Qué haces aquí?','Junio llega igual.','Tus amigos ya han empezado.']);
-  const cv=$('tela'),x=cv.getContext('2d'),W=1179,H=2556,mb=all('#mostres button');let q=0,bg='#b1e2d7',fg='#10201d',file=null,im=null,job=0;
+  const cv=$('tela'),x=cv.getContext('2d'),gb=all('#galeria button'),up=document.querySelector('.pop .low').getAttribute('src').replace('pop-baix.webp',''),lletra={},imatge={};let q=0,file=null,job=0;
   const pic=u=>new Promise((r,e)=>{const i=new Image();i.onload=()=>r(i);i.onerror=e;i.src=u});
-  const draw=()=>{const me=++job;file=null;x.fillStyle=bg;x.fillRect(0,0,W,H);
-    const txt=$('fr').value.trim()||F[q];let sz=132,L;x.textAlign='center';x.textBaseline='alphabetic';if('letterSpacing' in x)x.letterSpacing='-4px';
-    for(;;sz-=6){x.font=`700 ${sz}px Sora,sans-serif`;L=[];let l='';for(const w of txt.split(/\s+/)){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>960){L.push(l);l=w}else l=n}L.push(l);if(sz<60||L.length<=4&&L.every(a=>x.measureText(a).width<=960))break}
-    x.fillStyle=fg;const y=1090-(L.length*sz*1.14)/2+sz*.8;L.forEach((a,i)=>x.fillText(a,W/2,y+i*sz*1.14));
-    if(im){const [lo,ar,ey]=im,w=1000,h=w*1300/1066,X=(W-w)/2,Y=H-h*.84;x.drawImage(lo,X,Y,w,h);x.drawImage(ar,0,442,1066,442,X,Y,w,h*.34);
-      const d=w*.0889,k=d*.855;[.3908,.5198].forEach((p,i)=>x.drawImage(ey,i*140,0,140,140,X+w*p+(d-k)/2,Y+h*.2086+(d-k)/2,k,k))}
-    setTimeout(()=>me===job&&cv.toBlob(b=>{if(b&&me===job)file=new File([b],'octopus-fons.png',{type:'image/png'})},'image/png'),250)};
-  const put=()=>{$('fr').value=F[q];draw()};$('fr2').addEventListener('click',()=>{q=(q+1)%F.length;put()});$('fr').addEventListener('input',draw);
-  mb.forEach(b=>b.addEventListener('click',()=>{press(mb,b);bg=b.dataset.b;fg=b.dataset.t;draw()}));
-  const up=document.querySelector('.pop .low').getAttribute('src').replace('pop-baix.webp','');put();
-  Promise.all([pic(up+'pop-baix.webp'),pic(up+'pop-dalt.webp'),pic(up+'ulls.webp'),document.fonts.load('700 100px Sora')]).then(r=>{im=r;draw()}).catch(()=>{});
+  const mostra=()=>{const me=++job,D=FONS[q],txt=$('fr').value.trim(),L=txt?linies(txt):D[es?'es':'ca'];file=null;
+    lletra[D.f]??=new FontFace('f-'+D.f,`url(${up}${D.f==='sora'?'assets/sora':'fons/'+D.f}.woff2)`,D.f==='sora'?{weight:'100 800'}:{}).load().then(f=>document.fonts.add(f)).catch(()=>{delete lletra[D.f]});
+    imatge[D.id]??=pic(`${up}fons/${D.id}.webp`).catch(()=>{delete imatge[D.id]});
+    return Promise.all([imatge[D.id],lletra[D.f]]).then(([im])=>{if(me!==job)return;pintaFons(x,D,L,im);document.querySelector('.tela span').style.color=D.c[0];if(!im)return $('desat').textContent=t('No s’ha pogut carregar. Mira la connexió i torna a triar el fons.','No se ha podido cargar. Mira la conexión y vuelve a elegir el fondo.');
+      setTimeout(()=>me===job&&cv.toBlob(b=>{if(b&&me===job)file=new File([b],`octopus-${D.id}.png`,{type:'image/png'})},'image/png'),250)})};
+  gb.forEach((b,i)=>b.addEventListener('click',()=>{q=i;press(gb,b);mostra();const r=$('mostra').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight+120)$('mostra').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}));
+  $('fr').addEventListener('input',mostra);
+  new IntersectionObserver((e,o)=>{if(e.some(v=>v.isIntersecting)){o.disconnect();mostra()}},{rootMargin:'700px'}).observe($('mostra'));
   $('desa').addEventListener('click',async()=>{const msg=s=>$('desat').textContent=s;if(!file)return msg(t('Un segon, que l’estic pintant. Torna-ho a prémer.','Un segundo, que lo estoy pintando. Vuelve a pulsar.'));
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});msg(t('Si l’has desat, posa’l des de les fotos: Compartir, Fons de pantalla.','Si lo has guardado, ponlo desde las fotos: Compartir, Fondo de pantalla.'));return}catch(e){if(e.name==='AbortError')return}}
     const a=el('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);msg(t('Desat a les descàrregues.','Guardado en las descargas.'))});
