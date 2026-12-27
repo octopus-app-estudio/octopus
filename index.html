@@ -122,21 +122,20 @@ h1{font-size:clamp(46px,5.5vw,72px)}.hero p{font-size:19px}
 .run{background:var(--pale);--pw:max(230px,min(38svh,74vw))}
 .stick{padding-block:44px 0;overflow:hidden}
 .stick .in{width:100%}.stick h2{font-size:clamp(27px,7vw,46px)}
-.line{height:4px;border-radius:4px;background:#c9e4dd;margin-top:18px;overflow:hidden}.line i{display:block;height:100%;background:var(--deep);border-radius:4px;transform-origin:0 0;transform:scaleX(.12)}
+.slide{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:10px 0 0;background:linear-gradient(#c3ddd7,#c3ddd7) center/100% 8px no-repeat;border-radius:22px;cursor:grab;touch-action:pan-y}.slide:active{cursor:grabbing}
+.slide::-webkit-slider-thumb{-webkit-appearance:none;width:96px;height:44px;border:12px solid transparent;border-inline-width:0;border-radius:10px/22px;background:var(--deep);background-clip:padding-box}
+.slide::-moz-range-track{background:none}.slide::-moz-range-thumb{box-sizing:border-box;width:96px;height:44px;border:12px solid transparent;border-inline-width:0;border-radius:10px/22px;background:var(--deep);background-clip:padding-box}
 .track{display:flex;flex:none;gap:clamp(24px,4vw,52px);width:max-content;padding:24px max(22px,calc(50vw - 540px)) 0;margin:0}
 .track li{flex:none;width:var(--pw);display:flex;flex-direction:column}
 .track p{color:var(--mute);font-size:16px;line-height:1.45;margin-top:6px;min-height:4.4em}
 .fon{border:9px solid var(--ink);border-bottom:0;border-radius:44px 44px 0 0;overflow:hidden;background:#fff;margin-top:16px;height:calc(var(--pw)*1.5)}
 .fon img{width:100%}
-.scroller{overflow-x:auto;scroll-snap-type:x proximity}.track li{scroll-snap-align:center}
+.scroller{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab}.scroller::-webkit-scrollbar{display:none}.scroller.free{scroll-snap-type:none}.scroller.drag{cursor:grabbing;user-select:none}.track li{scroll-snap-align:center}
 @media(prefers-reduced-motion:no-preference){
-.js .stick{position:sticky;top:64px;height:calc(100svh - 64px);display:flex;flex-direction:column;padding-top:clamp(20px,4.5svh,44px)}
-.js .scroller{flex:1;overflow:visible;display:flex}.js .track{will-change:transform}.js .fon{flex:1;height:auto}
 .js .rv{opacity:0;transform:translateY(38px)}.js .rv.in-view{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.2,1.3,.4,1);transition-delay:calc(var(--d,0)*90ms)}
 .js .rank li{opacity:0}.js .rank.in-view li{opacity:1;transition:transform .55s cubic-bezier(.3,1.4,.5,1),opacity .5s calc(var(--d)*130ms)}
 }
 @media(min-width:800px){.film .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}.vid{justify-self:end}.fon{height:calc(var(--pw)*1.7)}}
-@media(max-height:560px){.js .stick{position:static;height:auto}.js .scroller{overflow-x:auto}.js .fon{flex:none;height:calc(var(--pw)*1.5)}}
 </style>
 <script>document.documentElement.classList.add("js")</script></head><body>
 <header class="bar"><div class="in">
@@ -174,7 +173,7 @@ h1{font-size:clamp(46px,5.5vw,72px)}.hero p{font-size:19px}
 
 <section class="run" id="run"><div class="stick"><div class="in">
 <h2 data-es="Estudias, lo publicas y queda apuntado">Estudies, ho publiques i queda apuntat</h2>
-<div class="line" aria-hidden="true"><i id="line"></i></div></div>
+<input class="slide" id="slide" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Passa les captures"></div></div>
 <div class="scroller"><ul class="track" id="track"><li><h3 data-es="Pon el cronómetro">Posa el cronòmetre</h3><p data-es="Elige la asignatura y estudia. El modo Focus te evita distracciones.">Tria l'assignatura i estudia. El mode Focus t'evita distraccions.</p><div class="fon"><img src="crono.webp" width="603" height="1311" alt="Pantalla del cronòmetre" data-es-alt="Pantalla del cronómetro"></div></li>
 <li><h3 data-es="Publica la sesión">Publica la sessió</h3><p data-es="Haz una foto y enseña qué has estudiado, cuánto rato y dónde.">Fes una foto i ensenya què has estudiat, quanta estona i on.</p><div class="fon"><img src="feed.webp" width="603" height="1311" alt="Una sessió publicada amb foto" data-es-alt="Una sesión publicada con foto"></div></li>
 <li><h3 data-es="Adelanta a tus amigos">Avança els teus amics</h3><p data-es="Ranking del día, la semana, el mes y el año.">Rànquing del dia, la setmana, el mes i l'any.</p><div class="fon"><img src="rank.webp" width="603" height="1311" alt="Rànquing d'amics per hores d'estudi" data-es-alt="Ranking de amigos por horas de estudio"></div></li>
@@ -269,11 +268,16 @@ addEventListener('pointermove',e=>mira(e.clientX,e.clientY),{passive:true});
 addEventListener('pointerdown',e=>mira(e.clientX,e.clientY),{passive:true});
 if(!calm){setInterval(()=>{if(scrollY<innerHeight)blink()},4300);setTimeout(()=>{if(!tocs){saluda();diu(0)}},1100)}
 
-// Les captures corren de costat mentre baixes
-const run=id('run'),track=id('track'),line=id('line'),stick=run.querySelector('.stick');let far=0;
-function mida(){track.style.transform='';const on=getComputedStyle(stick).position==='sticky';far=on?Math.max(0,track.offsetWidth-innerWidth):0;run.style.height=on?stick.offsetHeight+far*1.15+'px':'';corre()}
-function corre(){if(!far)return;const p=Math.min(1,Math.max(0,(64-run.getBoundingClientRect().top)/(far*1.15)));track.style.transform=`translateX(${-far*p}px)`;line.style.transform=`scaleX(${.12+.88*p})`}
-addEventListener('scroll',corre,{passive:true});addEventListener('resize',mida);document.fonts.ready.then(mida);mida();
+// Les captures es passen amb la barra, amb el dit o arrossegant amb el ratolí
+const slide=id('slide'),view=document.querySelector('.scroller'),far=()=>view.scrollWidth-view.clientWidth;let drag=null,held=false;
+const posa=()=>{if(!held)slide.value=far()>0?view.scrollLeft/far()*1000:0},solta=()=>{held=false};
+slide.addEventListener('input',()=>{held=true;view.classList.add('free');view.scrollLeft=slide.value/1000*far()});
+for(const e of ['change','pointerup','pointercancel','blur'])slide.addEventListener(e,solta);
+view.addEventListener('scroll',posa,{passive:true});addEventListener('resize',posa);
+view.addEventListener('pointerdown',e=>{const m=e.pointerType==='mouse';view.classList.toggle('free',m);if(!m||e.button)return;drag=[e.clientX,view.scrollLeft];view.classList.add('drag');view.setPointerCapture(e.pointerId)});
+view.addEventListener('pointermove',e=>{if(drag)view.scrollLeft=drag[1]+drag[0]-e.clientX});
+for(const e of ['pointerup','pointercancel'])view.addEventListener(e,()=>{drag=null;view.classList.remove('drag')});
+view.addEventListener('dragstart',e=>e.preventDefault());
 
 // Les coses apareixen en baixar
 rows.forEach((li,k)=>li.style.setProperty('--d',k));
@@ -288,7 +292,7 @@ const engega=()=>film.play().catch(()=>{});let dins=false;
 play.addEventListener('click',()=>{aturat=!film.paused;aturat?film.pause():engega()});film.addEventListener('play',icona);film.addEventListener('pause',icona);icona();
 const vv=new IntersectionObserver(([e])=>{dins=e.isIntersecting;if(!dins)film.pause();else if(!aturat)engega()},{threshold:.35});vv.observe(film);
 addEventListener('idioma',()=>{const l=es?'es':'ca';film.poster=`video-${l}.webp`;film.src=`video-${l}.mp4`;if(dins&&!aturat)engega();icona();bub.classList.remove('on');
-  pop.setAttribute('aria-label',es?'Un pulpo blanco sujeta un móvil con el cronómetro de Octopus. Tócalo para que salude.':"Un pop blanc subjecta un mòbil amb el cronòmetre d'Octopus. Toca'l perquè saludi.");mida()});
+  pop.setAttribute('aria-label',es?'Un pulpo blanco sujeta un móvil con el cronómetro de Octopus. Tócalo para que salude.':"Un pop blanc subjecta un mòbil amb el cronòmetre d'Octopus. Toca'l perquè saludi.");slide.setAttribute('aria-label',es?'Pasa las capturas':'Passa les captures')});
 
 if(location.hash==='#es')btn.click();
 }
