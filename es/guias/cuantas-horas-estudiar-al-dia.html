@@ -9,13 +9,13 @@
 <link rel="alternate" hreflang="es" href="https://octopus-app-estudio.github.io/octopus/es/guias/cuantas-horas-estudiar-al-dia.html">
 <meta property="og:type" content="article"><meta property="og:title" content="¿Cuántas horas hay que estudiar al día?"><meta property="og:description" content="Cuántas horas hay que estudiar al día en la universidad y en bachillerato. Elige tu carrera, di cuánto te cuesta cada asignatura y calcúlalo."><meta property="og:url" content="https://octopus-app-estudio.github.io/octopus/es/guias/cuantas-horas-estudiar-al-dia.html">
 <link rel="icon" href="../../assets/icona.png">
-<link rel="stylesheet" href="../../assets/guies.css?v=e7b2f392">
+<link rel="stylesheet" href="../../assets/guies.css?v=b0103fc4">
 <script>document.documentElement.classList.add("js")</script>
 </head><body>
 <header class="bar"><div class="in"><a class="logo" href="../../#es"><img src="../../assets/logo.png" width="30" height="28" alt="">Octopus</a><a class="lang" href="../../guies/quantes-hores-estudiar-al-dia.html" lang="ca" hreflang="ca" aria-label="Català">CA</a><a class="go" href="https://apps.apple.com/es/app/octoppus/id6819081433">Descargar</a></div></header>
 <main>
 <div class="top"><div class="in"><div><a class="up" href="./">Todas las guías</a><h1>¿Cuántas horas hay que estudiar al día?</h1><p>Para preparar la selectividad, tres o cuatro al día son una buena referencia. En la universidad depende de la carrera y de lo que te cueste. Calcula las tuyas.</p><nav class="jump" aria-label="Apartados"><a href="#calc">Calcúlalo</a><a href="#pau">Selectividad</a><a href="#repas">Cuándo repasar</a></nav><small>Octopus · Actualizado el 27 de diciembre de 2026</small></div><button class="pop" id="pop" type="button" data-say="[&quot;¿Hacemos números?&quot;, &quot;¿Física te cuesta? A mí también.&quot;, &quot;¿Ocho horas seguidas? Ni yo.&quot;, &quot;Yo cuento con ocho brazos.&quot;, &quot;Dormir también cuenta.&quot;, &quot;Venga, elige la carrera.&quot;]" aria-label="Un pulpo blanco con un móvil. Tócalo para que hable."><span class="body"><img class="low" src="../../pop-baix.webp" alt=""><span class="arms"></span><span class="eye" style="left:39.08%"><i style="background-position:0% 0"></i></span><span class="eye" style="left:51.98%"><i style="background-position:100% 0"></i></span></span><span class="bub" id="bub" aria-live="polite"></span></button></div></div>
-<section class="band pale" id="calc" data-up="../../"><script type="application/json" id="unis">[{"id": "uab", "n": "UAB", "nom": "Universitat Autònoma de Barcelona"}, {"id": "upc", "n": "UPC", "nom": "Universitat Politècnica de Catalunya"}, {"id": "upf", "n": "UPF", "nom": "Universitat Pompeu Fabra"}, {"id": "ub", "n": "UB", "nom": "Universitat de Barcelona"}, {"id": "udg", "n": "UdG", "nom": "Universitat de Girona"}]</script><div class="in"><h2>Calcula tus horas, a ojo</h2>
+<section class="band pale" id="calc" data-up="../../"><script type="application/json" id="unis">[{"id": "uab", "n": "UAB", "nom": "Universitat Autònoma de Barcelona"}, {"id": "upc", "n": "UPC", "nom": "Universitat Politècnica de Catalunya"}, {"id": "upf", "n": "UPF", "nom": "Universitat Pompeu Fabra"}, {"id": "urv", "n": "URV", "nom": "Universitat Rovira i Virgili"}, {"id": "ub", "n": "UB", "nom": "Universitat de Barcelona"}, {"id": "udg", "n": "UdG", "nom": "Universitat de Girona"}]</script><div class="in"><h2>Calcula tus horas, a ojo</h2>
 <p class="lead">Elige qué estudias y di cuánto te cuesta cada asignatura. Te saldrá cuánto estudiar al día cuando tienes clase y cuando no.</p>
 <div class="chips" id="nivell"><button type="button" id="n-uni" aria-pressed="true">Voy a la universidad</button><button type="button" id="n-bat" aria-pressed="false">Hago bachillerato</button></div>
 <div class="cal" style="margin-top:34px"><div class="pas">
@@ -34,9 +34,8 @@
 <div><label for="di3"><span>¿Cuántos días quieres estudiar?</span><output id="wv" for="di3"></output></label><input id="di3" type="range" min="1" max="7" value="6"></div>
 </div></div>
 <div><p class="box" id="buit">Elige la carrera y las asignaturas, y aquí te saldrá tu semana.</p>
-<div id="res" hidden aria-live="polite"><div class="set"><div class="dark"><h3>Semana con clase</h3><strong id="ra"></strong><p id="rat"></p><ul class="wk" id="wa1" aria-hidden="true"></ul></div>
+<div id="res" hidden aria-live="polite"><div class="set"><div class="dark"><h3>Semana con clase</h3><strong id="ra"></strong><p id="rat"></p><ul class="wk" id="wa1" aria-hidden="true"></ul><div class="key"><span>Estudiar</span><span class="c">Clase</span></div></div>
 <div class="lit"><h3>Semana sin clase</h3><strong id="rs"></strong><p id="rst"></p><ul class="wk" id="ws1" aria-hidden="true"></ul></div></div>
-<div class="key"><span>Estudiar</span><span class="c">Clase</span></div>
 <p style="margin-top:20px;font-weight:600" id="avis"></p>
 <h3 style="margin-top:34px">A qué dedicarlas, en una semana con clase</h3><ul class="parts" id="parts"></ul>
 <div class="row"><a class="go" id="fes" href="no-tengo-ganas-de-estudiar.html#pla">Hazte el plan de hoy con esto</a></div></div></div></div>
@@ -59,5 +58,5 @@
 <section class="end band dark"><div class="in"><h2>Tus amigos ya están.<br>Solo faltas tú.</h2><p>Octopus cronometra lo que estudias y te enseña qué han hecho tus amigos. Gratis, sin anuncios. Para iPhone.</p><a class="go" href="https://apps.apple.com/es/app/octoppus/id6819081433">Descargar en la App Store</a></div></section>
 </main>
 <footer class="dark"><div class="in"><span>Aplicación creada por Oriol Gironella y Gerard Martínez</span><a href="./">Guías de estudio</a><a href="https://oriolgironella.github.io/Octopus-Legal/privacy.html">Privacidad</a></div></footer>
-<script src="../../assets/guies.js?v=e7b2f392"></script>
+<script src="../../assets/guies.js?v=b0103fc4"></script>
 </body></html>
