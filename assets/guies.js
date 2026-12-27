@@ -1,27 +1,253 @@
 {
-const $=i=>document.getElementById(i),es=document.documentElement.lang==='es';
-const out=$('out'),plan=$('plan'),copy=$('copy');
-if(out){
-  const f=n=>n.toLocaleString(es?'es-ES':'ca-ES',{maximumFractionDigits:1}),r=x=>Math.round(x*2)/2;
-  const range=(a,b)=>r(a)===r(b)?f(r(a)):f(r(a))+' a '+f(r(b));
-  const calc=()=>{
-    const [c,k,d]=['cr','cl','di'].map(i=>$(i).value===''?NaN:+$(i).value);
-    if(!(c>0&&k>=0&&d>=1&&d<=7)){out.textContent=es?'Rellena los tres números para ver el resultado.':'Omple els tres números per veure el resultat.';return}
-    // Un quadrimestre són entre 18 i 20 setmanes; un crèdit, entre 25 i 30 hores.
-    const a=Math.max(0,c*25/20-k),b=Math.max(0,c*30/18-k);
-    if(b===0){out.textContent=es?'Tus horas de clase ya cubren la referencia. Revisa los números.':'Les teves hores de classe ja cobreixen la referència. Revisa els números.';return}
-    const big=document.createElement('b');big.textContent=range(a/d,b/d)+(es?' horas al día':' hores al dia');
-    out.replaceChildren(big,(es?'Son ':'Són ')+range(a,b)+(es?' horas a la semana, aparte de las clases.':' hores a la setmana, a part de les classes.')+(b/d>8?(es?' Es mucho para mantenerlo: reparte en más días.':' És molt per mantenir-ho: reparteix-ho en més dies.'):''));
-  };
-  ['cr','cl','di'].forEach(i=>$(i).addEventListener('input',calc));calc();
+const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)],es=document.documentElement.lang==='es',t=(c,e)=>es?e:c;
+const el=(n,txt,cls)=>{const e=document.createElement(n);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,num=n=>n.toLocaleString(es?'es-ES':'ca-ES',{maximumFractionDigits:1});
+const press=(bs,b)=>bs.forEach(x=>x.setAttribute('aria-pressed',x===b));
+const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('octopus-'+k));localStorage.setItem('octopus-'+k,JSON.stringify(v))}catch{return null}};
+
+// El pop: saluda, parla i segueix el dit o el ratolí
+const pop=$('pop');let say=()=>{};
+if(pop){
+  const arms=pop.querySelector('.arms'),body=pop.querySelector('.body'),eyes=all('.eye',pop),bub=$('bub'),lines=JSON.parse(pop.dataset.say);let n=0,wv,bt;
+  const blink=()=>{eyes.forEach(e=>e.classList.add('shut'));setTimeout(()=>eyes.forEach(e=>e.classList.remove('shut')),130)};
+  const wave=()=>{if(calm)return;clearInterval(wv);const W=[0,0,1,2,3,4,4,3,2,1,2,3,4,4,3,2,1];let i=0;wv=setInterval(()=>{arms.style.backgroundPosition=`0 ${W[i++]*25}%`;if(i===W.length)clearInterval(wv)},62)};
+  say=x=>{bub.textContent=x;bub.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>bub.classList.remove('on'),2800)};
+  pop.addEventListener('click',()=>{say(lines[1+n++%(lines.length-1)]);blink();wave();if(!calm)body.animate([{transform:'none'},{transform:'scale(1.07,.92)',offset:.18},{transform:'scale(.95,1.07) translateY(-3%)',offset:.45},{transform:'none'}],{duration:620,easing:'ease-out'})});
+  const look=e=>eyes.forEach(y=>{const r=y.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy)||1,m=Math.min(1,l/160)*13;y.firstChild.style.transform=`translate(${dx/l*m}%,${dy/l*m}%)`});
+  for(const k of ['pointermove','pointerdown'])addEventListener(k,look,{passive:true});
+  if(!calm){setInterval(()=>{if(scrollY<innerHeight)blink()},4300);setTimeout(()=>{if(!n){wave();say(lines[0])}},900)}
 }
-if(plan){
-  const v=i=>$(i).value.trim()||'…';
-  const draw=()=>{const am=$('am').value.trim();plan.textContent=(es?`Cuando ${v('cu')}, haré ${v('ta')} en ${v('do')}.`:`Quan ${v('cu')}, faré ${v('ta')} a ${v('do')}.`)+(am?(es?` Y se lo contaré a ${am}.`:` I ho explicaré a ${am}.`):'')};
-  ['cu','ta','do','am'].forEach(i=>$(i).addEventListener('input',draw));draw();
+const veu=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('see');veu.unobserve(e.target)}}),{threshold:.08});all('.rv').forEach(e=>veu.observe(e));
+all('[data-copy]').forEach(b=>{const o=b.textContent;b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($(b.dataset.copy).dataset.text||$(b.dataset.copy).textContent);b.textContent=t('Copiat','Copiado')}catch{b.textContent=t("Selecciona el text i copia'l",'Selecciona el texto y cópialo')}
+  setTimeout(()=>b.textContent=o,1800)})});
+
+
+// --- Planificador ---
+if($('pla')){
+  const COL=['#73d0be','#bfe3f5','#fbd3d0','#ddd3fb','#fbe7a1','#ffd6ad'],K='pla'+(es?'-es':''),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.round(m)%60).padStart(2,'0')}`;
+  const dur=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`};
+  const QUICK=t(['Mates','Llengua','Història','Anglès','Física','Química','Biologia','Economia','Filosofia'],['Mates','Lengua','Historia','Inglés','Física','Química','Biología','Economía','Filosofía']);
+  const OPT={
+    sprint:t(['Esprints','Blocs curts i molts descansos. Va bé si et costa arrencar o et distreus de seguida.'],['Esprints','Bloques cortos y muchos descansos. Va bien si te cuesta arrancar o te distraes enseguida.']),
+    classic:t(['Clàssic','Blocs d’uns 50 minuts, com una classe. Si dubtes, comença per aquest.'],['Clásico','Bloques de unos 50 minutos, como una clase. Si dudas, empieza por este.']),
+    llarg:t(['Immersió','Pocs blocs llargs i un descans de veritat. Per a problemes, treballs o temes que demanen fil.'],['Inmersión','Pocos bloques largos y un descanso de verdad. Para problemas, trabajos o temas que piden hilo.']),
+    baixa:t(['De més a menys','Comences amb el bloc més llarg i cada vegada són més curts. Per quan arribes fresc i acabes mort.'],['De más a menos','Empiezas con el bloque más largo y cada vez son más cortos. Para cuando llegas fresco y acabas muerto.']),
+    tirada:t(['D’una tirada','Sense descansos: estudies el mateix i acabes abans. Millor només si és poca estona.'],['De un tirón','Sin descansos: estudias lo mismo y acabas antes. Mejor solo si es poco rato.'])};
+  const def={i:'17:00',h:3,r:30,o:'classic',s:t([['Mates',3],['Història',2],['Anglès',1]],[['Mates',3],['Historia',2],['Inglés',1]])};
+  const ok=x=>x&&/^\d\d:\d\d$/.test(x.i)&&x.h>=1&&x.h<=8&&x.r>=0&&OPT[x.o]&&Array.isArray(x.s)&&x.s.length&&x.s.length<=6&&x.s.every(y=>Array.isArray(y)&&typeof y[0]==='string'&&[1,2,3].includes(y[1]));
+  // Un pla compartit arriba a l'adreça: #pla=17:00;3;30;classic;Mates~3;Història~2
+  let shared=null;const mh=location.hash.match(/^#pla=(.+)$/);
+  if(mh)try{const q=mh[1].split(';').map(decodeURIComponent),x={i:q[0],h:+q[1],r:+q[2],o:q[3],s:q.slice(4,10).map(y=>[y.slice(0,-2).slice(0,28),+y.slice(-1)])};if(ok(x))shared=x}catch{}
+  const old=keep(K),S=shared||(ok(old)?old:def);let segs=[],live=null,iv=null,ac=null,last=-1;
+  const hash=()=>'#pla='+[S.i,S.h,S.r,S.o,...S.s.map(x=>(x[0].trim()||t('Estudi','Estudio'))+'~'+x[1])].map(encodeURIComponent).join(';');
+  if(shared)$('amic').hidden=false;
+
+  // Construeix un pla: llista de [inici, durada, assignatura o -1 si és descans]
+  function make(o){
+    const T=S.h*60,rest=Math.min(S.r,Math.floor(T*.4/5)*5),study=T-rest,subs=S.s.map((x,i)=>[i,x[1]]).sort((a,b)=>b[1]-a[1]),W=subs.reduce((a,x)=>a+x[1],0),u=study/5;
+    let n={sprint:study/25,classic:study/50,llarg:study/90,baixa:study/42,tirada:1}[o];n=Math.max(1,Math.round(n));
+    if(o!=='tirada'&&rest>0)n=clamp(n,2,rest/5+1);if(o==='baixa')n=clamp(n,1,6);
+    const share=(tot,ws)=>{const w=ws.reduce((a,b)=>a+b,0),q=ws.map(x=>Math.floor(tot*x/w));let r=tot-q.reduce((a,b)=>a+b,0);ws.map((x,i)=>[tot*x/w%1,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).forEach(x=>{if(r>0){q[x[1]]++;r--}});return q};
+    let blocks;
+    if(n>=subs.length&&n>1){
+      const len=share(u,o==='baixa'?Array.from({length:n},(_,i)=>1.6-i/Math.max(1,n-1)):Array(n).fill(1)),cnt=share(n-subs.length,subs.map(x=>x[1])).map(x=>x+1);let prev=-1;
+      blocks=len.map(l=>{let b=-1;cnt.forEach((c,i)=>{if(c>0&&(b<0||((i===prev)-(b===prev)||cnt[b]-c)<0))b=i});cnt[b]--;prev=b;return [[subs[b][0],l*5]]});
+    }else{
+      // Menys blocs que assignatures: cada bloc en porta més d'una
+      const min=share(u-subs.length*2,subs.map(x=>x[1])).map(x=>(x+2)*5);blocks=Array.from({length:n},()=>[]);let acc=0;
+      const lim=Array.from({length:n},(_,i)=>o==='baixa'?1.6-i/Math.max(1,n-1):1),sum=lim.reduce((a,b)=>a+b,0);let k=0,cap=study*lim[0]/sum;
+      subs.forEach((x,i)=>{if(k<n-1&&blocks[k].length&&(acc+min[i]/2>cap||subs.length-i<=n-1-k)){k++;cap+=study*lim[k]/sum}blocks[k].push([x[0],min[i]]);acc+=min[i]});blocks=blocks.filter(b=>b.length);
+    }
+    const br=blocks.length>1&&rest?share(rest/5,Array(blocks.length-1).fill(1)):[],out=[];let at=0;
+    blocks.forEach((b,i)=>{b.forEach(([s,m])=>{out.push([at,m,s]);at+=m});if(br[i]){out.push([at,br[i]*5,-1]);at+=br[i]*5}});
+    return out;
+  }
+  const end=g=>{const l=g[g.length-1];return l[0]+l[1]},start=()=>{const [h,m]=S.i.split(':').map(Number);return h*60+m},name=i=>S.s[i][0].trim()||t('Estudi','Estudio');
+  const NS='http://www.w3.org/2000/svg';
+  function ring(){
+    const T=end(segs),g=$('ring');g.replaceChildren(...segs.map(([a,m,s],i)=>{const c=document.createElementNS(NS,'circle');for(const [k,v] of Object.entries({cx:200,cy:200,r:s<0?160:160,fill:'none','stroke-width':s<0?14:54,stroke:s<0?'#4b6b64':COL[s],pathLength:T,'stroke-dasharray':`${Math.max(.1,m-T*.006)} ${T}`,'stroke-dashoffset':-a}))c.setAttribute(k,v);c.dataset.i=i;return c}));
+    if(!calm)g.animate([{transform:'rotate(-140deg) scale(.9)',opacity:.2},{transform:'rotate(-90deg) scale(1)',opacity:1}],{duration:650,easing:'cubic-bezier(.2,1.2,.4,1)'});
+  }
+  function centre(){
+    const T=end(segs),st=segs.filter(x=>x[2]>=0).reduce((a,x)=>a+x[1],0);
+    if(!live){$('c1').textContent=t('Acabes a les','Acabas a las');$('c2').textContent=hm(start()+T);$('c3').textContent=t(`${dur(st)} d’estudi`,`${dur(st)} de estudio`)+(T>st?t(` i ${dur(T-st)} de descans`,` y ${dur(T-st)} de descanso`):'');return}
+  }
+  function list(){
+    const b=live?live.base:start();$('tl').replaceChildren(...segs.map(([a,m,s],i)=>{const li=el('li',null,s<0?'r':''),d=el('div');if(s>=0)d.style.background=COL[s];d.append(el('b',s<0?t('Descans','Descanso'):name(s)),el('span',`${m} min`));li.append(el('time',hm(b+a)),d);return li}));
+    const T=end(segs);$('fi').textContent=S.o==='tirada'&&S.r>0?t(`A les ${hm(b+T)} has acabat. Et queden ${dur(Math.min(S.r,S.h*24))} lliures.`,`A las ${hm(b+T)} has acabado. Te quedan ${dur(Math.min(S.r,S.h*24))} libres.`):t(`A les ${hm(b+T)}, tanca els apunts. Ja n’hi ha prou per avui.`,`A las ${hm(b+T)}, cierra los apuntes. Ya está bien por hoy.`);
+  }
+  function text(){
+    const b=start(),L=segs.map(([a,m,s])=>`${hm(b+a)} ${s<0?t('Descans','Descanso'):name(s)} (${m} min)`);
+    const url=document.querySelector('link[rel=canonical]').href+hash();
+    return t(`Pla per estudiar avui (${OPT[S.o][0]}):`,`Plan para estudiar hoy (${OPT[S.o][0]}):`)+'\n'+L.join('\n')+'\n\n'+t('T’hi apuntes? Obre’l aquí i comencem alhora: ','¿Te apuntas? Ábrelo aquí y empezamos a la vez: ')+url;
+  }
+  function draw(){
+    if(live)stop();keep(K,S);const rmax=Math.floor(S.h*60*.4/5)*5;S.r=Math.min(S.r,rmax);$('ph').value=S.h;$('pr').max=rmax;$('pr').value=S.r;$('hv').textContent=dur(S.h*60);$('rv').textContent=S.r?dur(S.r):t('Sense descans','Sin descanso');
+    const best=S.h<1.5?'sprint':'classic',seen=[];
+    $('opts').replaceChildren(...Object.keys(OPT).filter(o=>S.r||o==='tirada').map(o=>{const g=make(o),b=el('button',null,'opt'),st=el('div',null,'strip');b.type='button';b.dataset.o=o;b.setAttribute('aria-pressed',o===S.o||!S.r);
+      g.forEach(([a,m,s])=>{const i=el('i');i.style.flex=m;if(s<0)i.className='r';else i.style.background=COL[s];st.append(i)});
+      const nb=g.filter(x=>x[2]<0),bl=nb.length+1;
+      b.append(el('strong',OPT[o][0]),...(S.r&&o===best?[el('em',t('Recomanat','Recomendado'))]:[]),st,el('span',nb.length?t(`${bl} blocs, ${nb.length} ${nb.length>1?'descansos':'descans'} de ${nb[0][1]===nb[nb.length-1][1]?nb[0][1]:nb[nb.length-1][1]+'-'+nb[0][1]} min`,`${bl} bloques, ${nb.length} ${nb.length>1?'descansos':'descanso'} de ${nb[0][1]===nb[nb.length-1][1]?nb[0][1]:nb[nb.length-1][1]+'-'+nb[0][1]} min`):t(`${dur(end(g))} seguides`,`${dur(end(g))} seguidas`)));
+      b.addEventListener('click',()=>{S.o=o;draw()});return b}));
+    const o=S.r?S.o:'tirada';segs=make(o);$('why').textContent=S.r?OPT[o][1]:t('Has triat no descansar, així que només hi ha una manera de fer-ho. Posa-hi 15 minuts de descans i et sortiran cinc plans.','Has elegido no descansar, así que solo hay una manera de hacerlo. Pon 15 minutos de descanso y te saldrán cinco planes.');
+    ring();centre();list();$('wa').href='https://wa.me/?text='+encodeURIComponent(text());$('pc').dataset.text=text();
+  }
+  function subs(){
+    $('subs').replaceChildren(...S.s.map((x,i)=>{const li=el('li'),c=el('i'),a=el('input'),s=el('select'),b=el('button','×');c.style.background=COL[i];a.value=x[0];a.maxLength=28;a.placeholder=t('Assignatura','Asignatura');a.setAttribute('aria-label',t('Assignatura','Asignatura'));
+      t(['Fàcil','Normal','Em costa'],['Fácil','Normal','Me cuesta']).forEach((n,k)=>{const o=el('option',n);o.value=k+1;s.append(o)});s.value=x[1];s.setAttribute('aria-label',t('Com la portes','Cómo la llevas'));
+      b.type='button';b.disabled=S.s.length<2;b.setAttribute('aria-label',t('Treu ','Quitar ')+x[0]);a.addEventListener('input',()=>{x[0]=a.value;draw()});s.addEventListener('change',()=>{x[1]=+s.value;draw()});b.addEventListener('click',()=>{S.s.splice(i,1);subs()});li.append(c,a,s,b);return li}));
+    const free=S.s.length<6;$('quick').replaceChildren(...(free?QUICK.filter(q=>!S.s.some(x=>x[0]===q)).slice(0,5).concat(t('Una altra','Otra')):[]).map((q,i,A)=>{const b=el('button','+ '+q);b.type='button';b.addEventListener('click',()=>{S.s.push([i===A.length-1?'':q,2]);subs();if(i===A.length-1)all('#subs input').pop().focus()});return b}));draw();
+  }
+  $('pi').value=S.i;$('pi').addEventListener('input',()=>{if($('pi').value){S.i=$('pi').value;draw()}});
+  $('ph').addEventListener('input',()=>{S.h=+$('ph').value;draw()});$('pr').addEventListener('input',()=>{S.r=+$('pr').value;draw()});
+
+  // En directe: el cercle fa de cronòmetre
+  const title=document.title,beep=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.7);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.7)}catch{}};
+  function stop(){$('c2').classList.remove('ll');clearInterval(iv);live=null;last=-1;document.title=title;$('viu').textContent=t('Comença ara','Empieza ahora');$('dial').classList.remove('on')}
+  function tick(){
+    const p=(Date.now()-live.t0)/60000,T=end(segs),k=segs.findIndex(x=>p<x[0]+x[1]);
+    if(k<0){beep();stop();$('c1').textContent=t('Fet!','¡Hecho!');$('c2').textContent='00:00';$('c3').textContent=t('Ja pots tancar els apunts','Ya puedes cerrar los apuntes');all('circle',$('ring')).forEach(c=>c.style.opacity=.25);return}
+    const x=segs[k],s=Math.ceil((x[0]+x[1]-p)*60),P=v=>String(v).padStart(2,'0'),c=(s>=6000?Math.floor(s/3600)+':'+P(Math.floor(s/60)%60):P(Math.floor(s/60)))+':'+P(s%60);$('c2').classList.toggle('ll',s>=6000);
+    $('c1').textContent=x[2]<0?t('Descans','Descanso'):name(x[2]);$('c2').textContent=c;const nx=segs[k+1];$('c3').textContent=nx?t('Després, ','Después, ')+(nx[2]<0?t('descans','descanso'):name(nx[2])):t('Últim bloc','Último bloque');document.title=c+' · '+$('c1').textContent;
+    if(k!==last){if(last>=0)beep();last=k;all('circle',$('ring')).forEach((e,i)=>e.style.opacity=i<k?.22:1);all('#tl li').forEach((e,i)=>{e.classList.toggle('now',i===k);e.classList.toggle('old',i<k)})}
+  }
+  $('viu').addEventListener('click',()=>{if(live){stop();draw();return}try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
+    const d=new Date();live={t0:Date.now(),base:d.getHours()*60+d.getMinutes()};list();$('viu').textContent=t('Atura el pla','Parar el plan');$('dial').classList.add('on');tick();iv=setInterval(tick,500);$('dial').scrollIntoView({block:'center'})});
+  subs();
 }
-if(copy){const t=copy.textContent;copy.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText($(copy.dataset.from).textContent);copy.textContent=es?'Copiado':'Copiat'}
-  catch{copy.textContent=es?'Selecciona el texto y cópialo':'Selecciona el text i copia\'l'}
-  setTimeout(()=>copy.textContent=t,1800)})}
+
+// --- Calculadora per universitat i carrera ---
+if($('calc')){
+  const show=(o,big,txt)=>{o.replaceChildren(...(big?[el('b',big)]:[]),txt)},val=i=>$(i).value===''?NaN:+$(i).value;
+  const up=$('calc').dataset.up,U=JSON.parse($('unis').textContent),DATA={},COL=['#73d0be','#bfe3f5','#fbd3d0','#ddd3fb','#fbe7a1','#ffd6ad','#cfe8b9','#f3c6e2'],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),half=x=>Math.max(.5,Math.round(x*2)/2),K='calc'+(es?'-es':'');
+  const BAT=t(['Català','Castellà','Anglès','Història','Matemàtiques','Física'],['Catalán','Castellano','Inglés','Historia','Matemáticas','Física']);
+  const old=keep(K),S=old&&old.v===3?old:{v:3,m:'uni',u:'',g:'',c:0,p:0,d:5,w:6,h:null,s:null};
+  let nul=false,opt0=[],fix0=[];
+  const uni=()=>DATA[S.u],deg=()=>uni()&&uni().graus.find(x=>x.n===S.g),cur=()=>deg()&&deg().cursos[S.c],tri=()=>cur()&&cur().p&&cur().p.length===3;
+  const get=async id=>{if(!id||id==='x'||DATA[id])return;try{const r=await fetch(up+'dades/'+id+'.json');if(!r.ok)throw 0;const d=await r.json(),old=g=>/pla antic/.test(g.n);d.graus.sort((a,b)=>old(a)-old(b)||a.n.localeCompare(b.n,'ca'));DATA[id]=d}catch{DATA[id]={n:id,graus:[]}}};
+  // Sense dada de crèdits a la font oficial: hi posem 6, el valor més habitual, i ho avisem
+  const load=()=>{S.h=null;nul=false;const c=cur(),L=c&&c.p&&c.p[S.p]||[];nul=!!c&&[...L,...c.s||[],...c.o||[]].some(x=>x[1]==null);S.s=S.m==='bat'?BAT.map(n=>[n,0,2]):c?L.length||c.s&&c.s.length||c.o&&c.o.length?L.map(([n,k])=>[n,k??6,2]):[['',6,2]]:[['',6,2]]};
+  if(!Array.isArray(S.s))load();
+  const opt=(sel,L,v)=>{sel.replaceChildren(...L.map(([k,n])=>{const o=el('option',n);o.value=k;return o}));sel.value=v},NO=['x',t('La meva no hi és','La mía no está')],ord=(i,k)=>es?`${i}.º ${k}`:`${i}${['r','n','r','t'][i-1]||'è'} ${k}`;
+  const credits=()=>S.s.reduce((a,x)=>a+(+x[1]||0),0),auto=()=>Math.round(credits()*(tri()?.85:.6));
+  function sel(){
+    press(all('#nivell button'),$('n-'+S.m));$('duni').hidden=S.m!=='uni';$('dies').hidden=S.m!=='uni';
+    opt($('cu1'),[['',t('Tria la universitat','Elige la universidad')],...U.map(x=>[x.id,x.nom?`${x.nom} (${x.n})`:x.n]),NO],S.u);
+    $('cg').hidden=!uni();if(uni())opt($('cu2'),[['',t('Tria la carrera','Elige la carrera')],...uni().graus.map(x=>[x.n,x.n]),NO],S.g);
+    const d=deg(),c=cur(),chip=(n,on,f)=>{const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',on);b.addEventListener('click',()=>{f();load();sel()});return b};
+    $('cursos').hidden=!d||d.cursos.length<2;if(d)$('cursos').replaceChildren(...d.cursos.map((x,i)=>chip(ord(x.c,t('curs','curso')),i===S.c,()=>{S.c=i;S.p=0})));
+    $('per').hidden=!c||!c.p||c.p.length<2;if(c&&c.p)$('per').replaceChildren(...c.p.map((_,i)=>chip(ord(i+1,c.p.length===3?t('trimestre','trimestre'):t('quadrimestre','cuatrimestre')),i===S.p,()=>{S.p=i})));
+    const fora=S.m==='uni'&&!d&&(S.u==='x'||S.g==='x');$('fora').hidden=!fora;$('triat').hidden=S.m==='uni'&&!d&&!fora;
+    $('font').hidden=S.m!=='uni'||!d;if(d){$('fonta').href=d.f;$('fonta').textContent=`${uni().n}, ${d.n}`;$('nul').hidden=!nul}
+    if(fora&&uni()&&!$('fu').value)$('fu').value=uni().n;goog();
+    // Optatives i assignatures sense període: s'afegeixen amb un toc
+    fix0=S.m==='uni'&&c&&c.s||[];opt0=S.m==='uni'&&c&&c.o||[];$('fixa').hidden=!fix0.length;$('fixt').textContent=c&&c.p&&c.p.some(x=>x.length)?t('Fas alguna d’aquestes ara?','¿Haces alguna de estas ahora?'):t('Quines fas ara?','¿Cuáles haces ahora?');
+    $('opta').hidden=!opt0.length;$('optq').value='';$('optf').hidden=opt0.length<13;
+    rows();
+  }
+  // Un toc l'afegeix i un altre la treu
+  const xips=(box,L)=>box.replaceChildren(...L.map(([n,k])=>{const i=S.s.findIndex(x=>x[0]===n),b=el('button',(i<0?'+ ':'✓ ')+n);b.type='button';b.setAttribute('aria-pressed',i>=0);b.addEventListener('click',()=>{const y=[...box.children].indexOf(b);if(i>=0)S.s.splice(i,1);else if(S.s.length<14)S.s.push([n,k??6,2]);rows();box.children[y]&&box.children[y].focus({preventScroll:true})});return b}));
+  const pla=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function tria(){const q=pla($('optq').value.trim()),L=q?opt0.filter(x=>pla(x[0]).includes(q)):opt0;xips($('fixl'),fix0);xips($('optl'),L.slice(0,24));$('optn').textContent=!L.length?t('No n’hi ha cap amb aquest nom.','No hay ninguna con ese nombre.'):L.length>24?t(`N’hi ha ${L.length}. Escriu el nom per trobar la teva.`,`Hay ${L.length}. Escribe el nombre para encontrar la tuya.`):''}
+  $('optq').addEventListener('input',tria);
+  function rows(){
+    $('asg').replaceChildren(...S.s.map((x,i)=>{const li=el('li'),c=el('i'),a=el('input'),b=el('button','×'),g=el('div',null,'tri');c.style.background=COL[i%8];a.value=x[0];a.maxLength=70;a.placeholder=t('Assignatura','Asignatura');a.setAttribute('aria-label',t('Assignatura','Asignatura'));a.addEventListener('input',()=>{x[0]=a.value;calc()});
+      const cr=el('input');cr.type='number';cr.min=1;cr.max=30;cr.step=.5;cr.inputMode='decimal';cr.value=x[1];cr.setAttribute('aria-label',t('Crèdits de ','Créditos de ')+x[0]);cr.addEventListener('input',()=>{x[1]=clamp(+cr.value||0,0,30);calc()});
+      t(['Poc','Una mica','Molt'],['Poco','Algo','Mucho']).forEach((n,k)=>{const o=el('button',n);o.type='button';o.setAttribute('aria-pressed',x[2]===k+1);o.addEventListener('click',()=>{x[2]=k+1;press([...g.children],o);calc()});g.append(o)});g.setAttribute('role','group');g.setAttribute('aria-label',t('Quant et costa ','Cuánto te cuesta ')+x[0]);
+      b.type='button';b.className='del';b.setAttribute('aria-label',t('Treu ','Quitar ')+x[0]);b.addEventListener('click',()=>{S.s.splice(i,1);rows()});
+      li.append(c,a);if(S.m==='uni'){const w=el('label',null,'cr');w.append(cr,el('span','cr.'));li.append(w)}li.append(g,b);return li}));$('mes').hidden=S.s.length>13;$('qc').hidden=!S.s.length;tria();calc();
+  }
+  const week=(box,cls,st)=>{const N=t(['Dl','Dt','Dc','Dj','Dv','Ds','Dg'],['L','M','X','J','V','S','D']),mx=11;box.replaceChildren(...N.map((n,i)=>{const li=el('li'),c=i<S.d||S.m==='bat'&&i<5?cls:0,s=i<S.w?st:0,b=el('div');for(const [v,k] of [[s,'st'],[c,'cl']])if(v>.2){const e=el('i',v>=1?num(Math.round(v*2)/2):'',k);e.style.height=Math.min(v,mx)/mx*100+'%';b.append(e)}li.append(b,el('b',n));return li}))};
+  function calc(){
+    const V=S.s.filter(x=>S.m==='bat'||x[1]>0),bat=S.m==='bat',cls=S.h??auto();keep(K,S);
+    $('dv').textContent=S.d;$('di2').value=S.d;$('wv').textContent=S.w;$('di3').value=S.w;$('hc').value=cls;$('hcv').textContent=cls+' h';
+    const ok=V.length>0&&!$('triat').hidden;$('res').hidden=!ok;$('buit').hidden=ok;if(!ok)return;
+    let amb,sense,part;
+    if(bat){ // 3-4 h al dia preparant la selectivitat (J. Ballester); amb classe, estimació nostra
+      const avg=V.reduce((a,x)=>a+x[2],0)/V.length;sense=3+(avg-1)/2;amb=sense*.6;const W=V.reduce((a,x)=>a+x[2]+1,0);part=V.map(x=>(x[2]+1)/W*amb*S.w);
+    }else{ // Un crèdit: 25-30 h de feina segons costi. Quadrimestre de 19 setmanes; trimestre, 38/3
+      const wk=tri()?38/3:19,L=V.map(x=>x[1]*[25,27.5,30][x[2]-1]/wk),T=L.reduce((a,b)=>a+b,0),st=Math.max(0,T-cls);amb=st/S.w;sense=T/S.w;part=L.map(x=>x/T*st);
+    }
+    const hh=x=>num(half(x))+' h';$('ra').textContent=hh(amb);$('rs').textContent=hh(sense);
+    week($('wa1'),bat?6:cls/S.d,amb);week($('ws1'),0,sense);
+    $('rat').textContent=bat?t(`Al dia, ${S.w} dies per setmana, a part de les classes.`,`Al día, ${S.w} días por semana, aparte de las clases.`):t(`Al dia, ${S.w} dies per setmana, a part de les ${cls} hores de classe.`,`Al día, ${S.w} días por semana, aparte de las ${cls} horas de clase.`);
+    $('rst').textContent=bat?t('Al dia, quan ja no tens classe i prepares els exàmens.','Al día, cuando ya no tienes clase y preparas los exámenes.'):t('Al dia, si no tens classe: exàmens, ponts o festes que aprofites.','Al día, si no tienes clase: exámenes, puentes o fiestas que aprovechas.');
+    $('avis').textContent=sense>8||amb>6?t('És molta estona. Reparteix-ho en més dies, treu una assignatura o revisa els números.','Es mucho rato. Repártelo en más días, quita una asignatura o revisa los números.'):bat?t('Són hores a ull. Si avui en fas una, comença per fer-ne una i mitja.','Son horas a ojo. Si hoy haces una, empieza por hacer una y media.'):t('Són hores a ull, sobre el paper. Hi compten l’estudi, els treballs i les pràctiques de casa.','Son horas a ojo, sobre el papel. Cuentan el estudio, los trabajos y las prácticas de casa.');
+    const mx=Math.max(...part);$('parts').replaceChildren(...V.map((x,i)=>[x,part[i],S.s.indexOf(x)]).sort((a,b)=>b[1]-a[1]).map(([x,p,k])=>{const li=el('li'),d=el('div'),b=el('i');d.append(el('span',x[0]||'…'),el('b',hh(p)));b.style.width=Math.max(4,p/mx*100)+'%';b.style.background=COL[k%8];li.append(d,b);return li}));
+    const top=[...V].sort((a,b)=>b[2]-a[2]).slice(0,4).map(x=>[(x[0]||'…').slice(0,28),x[2]]),h=clamp(half(amb),1,8);$('fes').onclick=()=>keep('pla'+(es?'-es':''),{i:'17:00',h,r:Math.floor(h*60*.17/5)*5,o:'classic',s:top});
+  }
+  ['uni','bat'].forEach(m=>$('n-'+m).addEventListener('click',()=>{if(S.m!==m){S.m=m;load();sel()}}));
+  $('cu1').addEventListener('change',async()=>{S.u=$('cu1').value;S.g='';S.c=S.p=0;await get(S.u);if(S.u!==$('cu1').value)return;load();sel()});$('cu2').addEventListener('change',()=>{S.g=$('cu2').value;S.c=S.p=0;load();sel()});
+  $('di2').addEventListener('input',()=>{S.d=+$('di2').value;calc()});$('di3').addEventListener('input',()=>{S.w=+$('di3').value;calc()});$('hc').addEventListener('input',()=>{S.h=+$('hc').value;calc()});
+  $('mes').addEventListener('click',()=>{S.s.push(['',6,2]);rows();all('#asg li').pop().querySelector('input').focus()});
+  function goog(){$('goog').href='https://www.google.com/search?q='+encodeURIComponent(t('pla d’estudis assignatures crèdits ','plan de estudios asignaturas créditos ')+($('fc').value.trim()+' '+$('fu').value.trim()).trim())}
+  ['fu','fc'].forEach(i=>$(i).addEventListener('input',goog));
+  // Llegeix línies com «Càlcul I 6», «Càlcul I (6 ECTS)» o «Càlcul I, 7,5 crèdits»
+  $('llegeix').addEventListener('click',()=>{const L=$('enganxa').value.split(/\n/).map(l=>{const m=l.trim().match(/^(.*?)[\s,;:|(–-]+(\d{1,2}(?:[.,]\d)?)\s*(?:ects|cr[eèé]dit\w*|cr\.?)?\)?\.?$/i);return m&&m[1].trim()?[m[1].trim().slice(0,70),clamp(+m[2].replace(',','.'),1,30),2]:l.trim()?[l.trim().slice(0,70),6,2]:null}).filter(Boolean).slice(0,12);if(L.length){S.s=L;rows();$('asg').scrollIntoView({block:'center'})}});
+  get(S.u).then(()=>{if(S.u&&S.u!=='x'&&S.g&&S.g!=='x'&&!deg()){S.g='';S.c=S.p=0}else if(deg()&&!cur()){S.c=S.p=0;load()}sel()});
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,now=new Date();now.setHours(12,0,0,0);
+  const pauDay=new Date(2027,5,1,12);$('ex').value=iso(pauDay>now?pauDay:new Date(+now+60*864e5));$('ex').min=iso(now);
+  const pau=()=>{const [y,m,d]=$('ex').value.split('-').map(Number),n=Math.round((new Date(y,m-1,d,12)-now)/864e5),h=val('hd'),w=val('dw'),s=val('as');
+    if(!(n>0&&h>0&&w>=1&&w<=7&&s>=1))return show($('outp'),'',t('Posa una data futura i omple els tres números.','Pon una fecha futura y rellena los tres números.'));
+    const tot=Math.round(n/7*w*h),wk=Math.floor(n/7);
+    show($('outp'),tot.toLocaleString(es?'es-ES':'ca-ES')+t(' hores per davant',' horas por delante'),t(`Falten ${n} dies${wk>1?` (${wk} setmanes)`:''}. Et toquen unes ${num(Math.round(tot/s))} hores per assignatura.`,`Faltan ${n} días${wk>1?` (${wk} semanas)`:''}. Te tocan unas ${num(Math.round(tot/s))} horas por asignatura.`))};
+  ['ex','hd','dw','as'].forEach(i=>$(i).addEventListener('input',pau));pau();
+
+  // Repàs: 20-40 % del temps a una setmana, 5-10 % a un any (Cepeda 2008); entremig, interpolat
+  const rep=()=>{const n=+$('gap').value,k=Math.min(1,Math.max(0,Math.log(n/7)/Math.log(365/7))),lo=Math.max(1,Math.round(n*.2*Math.pow(.25,k))),hi=Math.max(lo,Math.round(n*.4*Math.pow(.25,k)));
+    $('gapv').textContent=n+t(' dies',' días');const s=lo===hi?lo:`${lo} o ${hi}`,r=hi-lo>1?`${lo} a ${hi}`:s;show($('outr'),t(`D’aquí a ${r} dies`,`Dentro de ${r} días`).replace(/^(D’aquí a|Dentro de) 1 (dies|días)/,(m,a)=>a+t(' 1 dia',' 1 día')),t('és quan et convé repassar el que has estudiat avui.','es cuando te conviene repasar lo que has estudiado hoy.'));
+    $('mark').style.left=Math.max(14,Math.min(78,(lo+hi)/2/n*100))+'%'};
+  $('gap').addEventListener('input',rep);rep();
+}
+
+// --- Sense ganes ---
+if($('mood')){
+  const M=t({
+    inici:['No saps per on començar','La tasca és massa vaga. «Estudiar història» no es pot fer; «llegir la pàgina 40 i escriure tres idees» sí.','Escriu en un paper el primer pas, tan petit que faci riure. Obre la llibreta per aquella pàgina.',2],
+    molt:['Se’t fa una muntanya','Mires tot el temari de cop i el cap et diu que fugis. És normal: ningú no estudia un temari, s’estudia una pàgina.','Tapa la resta. Tria un sol apartat i oblida’t de tots els altres fins que soni el temps.',10],
+    cansat:['Estàs cansat','Si has dormit poc, forçar tres hores no surt a compte. Fes el mínim i ves a dormir d’hora.','Aixeca’t, beu aigua i fes només una cosa mecànica: passar apunts en net, fer targetes o repassar vocabulari.',10],
+    avorrit:['T’avorreix','Llegir i rellegir fa venir son a qualsevol. Canvia la manera, no el tema.','Tanca els apunts i escriu tot el que recordis del tema. Després obre’ls i mira què t’has deixat.',10],
+    mobil:['El mòbil et guanya','No és que tinguis poca voluntat: està fet per guanyar-te. No hi lluitis, allunya’l.','Porta’l a una altra habitació ara mateix. Si no pots, notificacions fora i al fons de la motxilla.',25],
+    por:['Tens por de no aprovar','Quan una cosa espanta, el cap busca qualsevol excusa per no mirar-la. Mirar-la una estona la fa més petita.','Fes un exercici d’un examen antic, amb els apunts al costat. No compta per a nota: només és per veure com és.',10]
+  },{
+    inici:['No sabes por dónde empezar','La tarea es demasiado vaga. «Estudiar historia» no se puede hacer; «leer la página 40 y escribir tres ideas» sí.','Escribe en un papel el primer paso, tan pequeño que dé risa. Abre la libreta por esa página.',2],
+    molt:['Se te hace una montaña','Miras todo el temario de golpe y la cabeza te dice que huyas. Es normal: nadie estudia un temario, se estudia una página.','Tapa el resto. Elige un solo apartado y olvídate de los demás hasta que suene el tiempo.',10],
+    cansat:['Estás cansado','Si has dormido poco, forzar tres horas no sale a cuenta. Haz lo mínimo y vete a dormir pronto.','Levántate, bebe agua y haz solo algo mecánico: pasar apuntes a limpio, hacer tarjetas o repasar vocabulario.',10],
+    avorrit:['Te aburre','Leer y releer da sueño a cualquiera. Cambia la manera, no el tema.','Cierra los apuntes y escribe todo lo que recuerdes del tema. Luego ábrelos y mira qué te has dejado.',10],
+    mobil:['El móvil te gana','No es que tengas poca voluntad: está hecho para ganarte. No luches, aléjalo.','Llévalo a otra habitación ahora mismo. Si no puedes, notificaciones fuera y al fondo de la mochila.',25],
+    por:['Tienes miedo de no aprobar','Cuando algo asusta, la cabeza busca cualquier excusa para no mirarlo. Mirarlo un rato lo hace más pequeño.','Haz un ejercicio de un examen antiguo, con los apuntes al lado. No cuenta para nota: solo es para ver cómo es.',10]
+  });
+  const bs=all('#mood button');let min=10,left=600,end=0,iv=null,goal=600;
+  const pick=b=>{press(bs,b);const [a,w,d,m]=M[b.dataset.v];$('ah').textContent=a;$('aw').textContent=w;$('ad').textContent=d;$('ago').textContent=t(`Posa ${m} minuts i comença`,`Pon ${m} minutos y empieza`);$('ago').dataset.m=m};
+  bs.forEach(b=>b.addEventListener('click',()=>pick(b)));pick(bs[0]);
+  const ms=all('#mins button'),title=document.title,fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  const paint=()=>{$('clock').textContent=fmt(left);$('fill').style.transform=`scaleX(${1-left/goal})`;document.title=iv?fmt(left)+' · Octopus':title;$('run').textContent=iv?t('Pausa','Pausa'):left===0?t('10 minuts més','10 minutos más'):left<goal?t('Continua','Sigue'):t('Comença','Empieza')};
+  const talk=()=>{const p=1-left/goal;$('say').textContent=left===0?t('Fet. El més difícil ja ho has passat. Pares aquí o en fem deu més?','Hecho. Lo más difícil ya ha pasado. ¿Paras aquí o hacemos diez más?'):!iv?(p?t('En pausa. T’espero, però no gaire.','En pausa. Te espero, pero no mucho.'):t('Quan el posis en marxa, no toquis res més que els apunts.','Cuando lo pongas en marcha, no toques nada más que los apuntes.')):p<.25?t('Ja hi ets. Ara no miris el rellotge.','Ya estás. Ahora no mires el reloj.'):p<.6?t('Vas bé. Si et ve al cap una altra cosa, apunta-la i segueix.','Vas bien. Si te viene otra cosa a la cabeza, apúntala y sigue.'):t('Queda poc. Acaba el que tens a mitges.','Queda poco. Acaba lo que tienes a medias.')};
+  const stop=()=>{clearInterval(iv);iv=null},tick=()=>{left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){stop()}paint();talk()};
+  const start=()=>{end=Date.now()+left*1000;clearInterval(iv);iv=setInterval(tick,250);tick()};
+  const set=m=>{stop();min=m;goal=left=m*60;press(ms,ms.find(b=>+b.dataset.m===m)||null);paint();talk()};
+  ms.forEach(b=>b.addEventListener('click',()=>set(+b.dataset.m)));$('run').addEventListener('click',()=>{if(iv){stop();paint();talk()}else{if(left===0)set(10);start()}});
+  $('ago').addEventListener('click',()=>{set(+$('ago').dataset.m);start();$('crono').scrollIntoView()});set(10);
+  all('.flip button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('.f').setAttribute('aria-hidden',on);b.querySelector('.b').setAttribute('aria-hidden',!on)}));
+  const ck=all('.ticks input'),cnt=()=>{const n=ck.filter(c=>c.checked).length;$('tk').textContent=n===ck.length?t('Tot a punt. Ja no tens excusa.','Todo listo. Ya no tienes excusa.'):t(`${n} de ${ck.length} fets`,`${n} de ${ck.length} hechos`)};ck.forEach(c=>c.addEventListener('change',cnt));cnt();
+}
+
+// --- Amb amics ---
+if($('deck')){
+  const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,bb=all('#blk button'),nb=all('#num button');let blk=50,n=2;
+  const plan=()=>{const [h,m]=($('hi').value||'17:00').split(':').map(Number);let x=h*60+m;const rest=blk>=40?10:5,L=[];
+    for(let i=0;i<n;i++){L.push([x,x+blk,t(`Bloc ${i+1}, en silenci`,`Bloque ${i+1}, en silencio`),0,blk]);x+=blk;L.push([x,x+rest,t('Descans','Descanso'),1,rest]);x+=rest}
+    L.push([x,x+30,t('Preguntes, sense apunts','Preguntas, sin apuntes'),0,30]);x+=30;
+    $('ses').replaceChildren(...L.map(([a,b,s,r,w])=>{const li=el('li',null,r?'r':''),d=el('div');li.style.setProperty('--w',w);d.append(el('b',s));li.append(el('time',hm(a)+' – '+hm(b)),d);return li}));
+    const l=$('ll').value.trim()||'…',q=$('ta').value.trim();
+    $('msg').textContent=t(`Quedem a les ${hm(h*60+m)}. Lloc: ${l}.\n${n} blocs de ${blk} minuts en silenci, descansos junts i al final ens fem preguntes. A les ${hm(x)}, fora.\nDigueu què acabareu cadascú.${q?` Jo: ${q}.`:''}`,`Quedamos a las ${hm(h*60+m)}. Sitio: ${l}.\n${n} bloques de ${blk} minutos en silencio, descansos juntos y al final nos preguntamos. A las ${hm(x)}, fuera.\nDecid qué vais a terminar cada uno.${q?` Yo: ${q}.`:''}`)};
+  const wag=()=>$('wag').href='https://wa.me/?text='+encodeURIComponent($('msg').textContent+'\n'+document.querySelector('link[rel=canonical]').href);new MutationObserver(wag).observe($('msg'),{childList:true,characterData:true,subtree:true});
+  bb.forEach(b=>b.addEventListener('click',()=>{blk=+b.dataset.m;press(bb,b);plan()}));nb.forEach(b=>b.addEventListener('click',()=>{n=+b.dataset.m;press(nb,b);plan()}));['hi','ll','ta'].forEach(i=>$(i).addEventListener('input',plan));plan();
+  const Q=t(['Explica-m’ho com si tingués deu anys.','Posa’m un exemple que no surti als apunts.','Digues-me tres idees del tema. Tens trenta segons.','Quina pregunta posaries tu a l’examen?','En què s’assemblen els dos últims conceptes? I en què no?','Dibuixa-ho sense escriure cap paraula.','Què és el que menys entens d’aquest tema?','Defineix-ho en una sola frase.','Per què és així i no a l’inrevés?','Digues una cosa falsa del tema i que l’altre trobi l’error.','Resumeix la pàgina que vulguis en deu paraules.','Què passaria si traiéssim aquesta part del tema?'],
+   ['Explícamelo como si tuviera diez años.','Ponme un ejemplo que no salga en los apuntes.','Dime tres ideas del tema. Tienes treinta segundos.','¿Qué pregunta pondrías tú en el examen?','¿En qué se parecen los dos últimos conceptos? ¿Y en qué no?','Dibújalo sin escribir ninguna palabra.','¿Qué es lo que menos entiendes de este tema?','Defínelo en una sola frase.','¿Por qué es así y no al revés?','Di algo falso del tema y que el otro encuentre el error.','Resume la página que quieras en diez palabras.','¿Qué pasaría si quitáramos esta parte del tema?']);
+  let bag=[],c=0;const deck=$('deck'),draw=()=>{if(!bag.length)bag=Q.map((_,i)=>i).sort(()=>Math.random()-.5);const i=bag.pop();$('qt').textContent=Q[i];$('qn').textContent=t(`Pregunta ${++c}`,`Pregunta ${++c}`).replace(/\d+/,c);deck.classList.remove('new');void deck.offsetWidth;deck.classList.add('new')};
+  $('draw').addEventListener('click',draw);
+  const wb=all('#when button'),D={a:[81,75],b:[40,61]},bars=k=>D[k].forEach((v,i)=>{$('b'+i).style.width=v+'%';$('v'+i).textContent=v+' %'});wb.forEach(b=>b.addEventListener('click',()=>{press(wb,b);bars(b.dataset.v);$('vs').textContent=b.dataset.v==='a'?t('Acabats d’estudiar, sembla que rellegir funciona millor.','Recién estudiado, parece que releer funciona mejor.'):t('Una setmana després, els que es van fer preguntes recorden molt més.','Una semana después, los que se hicieron preguntas recuerdan mucho más.')}));bars('a');
+}
 }
