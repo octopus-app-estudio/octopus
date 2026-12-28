@@ -352,20 +352,6 @@ if($('tela')){
 
 }
 
-// --- Procrastinació: la feina que s'ajorna, en quatre passos ---
-if($('trenca')){
-  const P=JSON.parse($('trenca').dataset.passos),bs=all('#tq button'),d=new Date(Date.now()+36e5);let k='examen',fets=0;
-  $('tl2').value=`${String(d.getHours()).padStart(2,'0')}:00`;
-  const que=()=>{const n=$('tn').value.trim(),q={examen:t('l’examen','el examen'),treball:t('el treball','el trabajo'),exercicis:t('els exercicis','los ejercicios'),lectura:t('la lectura','la lectura')}[k];return n?q+t(/^[aeiouàèéíòóúh]/i.test(n)?' d’':' de ',' de ')+n:q};
-  const draw=nou=>{press(bs,bs.find(b=>b.dataset.v===k));
-    $('tps').replaceChildren(...P[k].map(([m,s],i)=>{const li=el('li',null,i<fets?'fet':i===fets?'ara':''),b=el('button',null),x=el('span');b.type='button';b.disabled=i>fets;b.setAttribute('aria-pressed',i<fets);x.append(el('b',s),el('small',i===fets?t(`Ara, ${m} minuts`,`Ahora, ${m} minutos`):`${m} min`));b.append(el('i',i<fets?'✓':i+1),x);
-      b.addEventListener('click',()=>{fets=i<fets?i:i+1;draw(1);const n=$('tps').children[Math.min(fets,3)].firstChild;n.focus({preventScroll:true})});li.append(b);return li}));
-    $('tft').textContent=[t('Fes el primer i toca’l quan el tinguis.','Haz el primero y tócalo cuando lo tengas.'),t('Ja has començat. Això era el difícil.','Ya has empezado. Eso era lo difícil.'),t('Dos de quatre. Segueix, que ara va sol.','Dos de cuatro. Sigue, que ahora va solo.'),t('Només te’n queda un.','Solo te queda uno.'),t('Fet. Ja no ho estàs deixant per demà.','Hecho. Ya no lo estás dejando para mañana.')][fets];
-    if(nou&&fets)say([,t('Molt bé! El següent.','¡Muy bien! El siguiente.'),t('Vas llançat.','Vas lanzado.'),t('Un més!','¡Uno más!'),t('Vuit aplaudiments.','Ocho aplausos.')][fets]);
-    const h=$('tl2').value,s=t(`Avui ${k==='examen'?'preparo':'faig'} ${que()}.${h?` A les ${h} t’ensenyo què he fet.`:''} Si no t’escric, reclama-m’ho.`,`Hoy ${k==='examen'?'preparo':'hago'} ${que()}.${h?` A las ${h} te enseño lo que he hecho.`:''} Si no te escribo, reclámamelo.`).replace('a els','als');$('tmsg').textContent=s;wapp($('twp'),s)};
-  bs.forEach(b=>b.addEventListener('click',()=>{k=b.dataset.v;fets=0;draw()}));['tn','tl2'].forEach(i=>$(i).addEventListener('input',()=>draw()));draw();
-}
-
 // --- Amics: prova d'una publicació. La foto no surt del navegador si no s'envia ---
 if($('publi')){
   const V=(i,d)=>$(i).value.trim()||d,im=$('pi6');let foto=false;
