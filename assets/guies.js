@@ -351,24 +351,4 @@ if($('tela')){
     const a=el('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);msg(t('Desat a les descàrregues.','Guardado en las descargas.'))});
 
 }
-
-// --- Amics: prova d'una publicació. La foto no surt del navegador si no s'envia ---
-if($('publi')){
-  const V=(i,d)=>$(i).value.trim()||d,im=$('pi6');let foto=false;
-  const dur=m=>[m>59?Math.floor(m/60)+' h':'',m%60?m%60+' min':''].filter(Boolean).join(' '),dades=()=>({n:V('pn',t('Júlia','Julia')),q:V('pq','Mates'),o:V('po','Biblioteca'),d:dur(+$('pt').value)});
-  const caixa=(x,X,Y,A,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+A,Y,X+A,Y+H,r);x.arcTo(X+A,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+A,Y,r);x.closePath()};
-  const fes=async()=>{await Promise.all([im.decode(),document.fonts.load('700 90px Sora'),document.fonts.load('600 40px Sora')]);const D=dades(),c=el('canvas'),x=c.getContext('2d'),W=1080,H=1350,ink=to('ink');c.width=W;c.height=H;
-    const F=(p,s)=>{x.font=`${p} ${s}px Sora,sans-serif`;if('letterSpacing' in x)x.letterSpacing=-.03*s+'px'},cap=(s,A,p,m)=>{do F(p,m--);while(x.measureText(s).width>A)};
-    x.fillStyle=to('p');x.fillRect(0,0,W,H);x.fillStyle='#fff';caixa(x,50,50,980,1180,60);x.fill();
-    x.fillStyle=to('mint');x.beginPath();x.arc(140,140,46,0,7);x.fill();x.fillStyle=ink;x.textBaseline='middle';x.textAlign='center';F(700,46);x.fillText(D.n[0].toUpperCase(),140,143);x.textAlign='left';cap(D.n,780,600,42);x.fillText(D.n,210,143);
-    cap(D.q,880,700,84);x.fillText(D.q,95,252);cap(`${D.d}  ·  ${D.o}`,880,600,40);x.fillStyle=to('mute');x.fillText(`${D.d}  ·  ${D.o}`,97,338);
-    const X=95,Y=390,A=890,B=790,w=im.naturalWidth,h=im.naturalHeight;x.save();caixa(x,X,Y,A,B,44);x.clip();x.fillStyle=to('pale');x.fillRect(X,Y,A,B);const k=foto?Math.max(A/w,B/h):B*.96/h;x.drawImage(im,X+(A-w*k)/2,Y+(B-h*k)/2+(foto?0:B*.02),w*k,h*k);x.restore();
-    x.fillStyle=ink;x.textAlign='center';F(600,30);x.fillText('octopus-app-estudio.github.io/octopus',W/2,1290);return c};
-  const pinta=envia($('pe'),$('pm2'),()=>{const D=dades();return{nom:t('publicacio','publicacion'),fes,txt:t(`${D.q}, ${D.d}. I tu, què has fet avui?`,`${D.q}, ${D.d}. ¿Y tú, qué has hecho hoy?`),url:document.querySelector('link[rel=canonical]').href}});
-  const draw=()=>{const D=dades();$('pi1').textContent=D.n[0].toUpperCase();$('pi2').textContent=D.n;$('pi3').textContent=D.q;$('pi4').textContent=D.d;$('pi5').textContent=D.o;pinta()};
-  ['pn','pq','po','pt'].forEach(i=>$(i).addEventListener('input',draw));draw();
-  $('pf').addEventListener('change',async()=>{const f=$('pf').files[0];if(!f)return;const u=URL.createObjectURL(f),nova=new Image();nova.src=u;try{await nova.decode()}catch{URL.revokeObjectURL(u);$('pm2').textContent=t('Aquesta foto no s’ha pogut obrir. Prova’n una altra.','Esta foto no se ha podido abrir. Prueba otra.');return}
-    if(foto)URL.revokeObjectURL(im.src);foto=true;im.src=u;im.classList.add('real');$('pm2').textContent='';$('pfl').textContent=t('Canvia la foto','Cambia la foto');draw()});
-  $('pl').addEventListener('click',()=>{const on=$('pl').getAttribute('aria-pressed')!=='true';$('pl').setAttribute('aria-pressed',on);$('pln').textContent=on?1:0;if(on)say(t('El primer like és meu.','El primer like es mío.'));if(on&&!calm)$('pl').animate([{transform:'scale(1)'},{transform:'scale(1.5) rotate(-10deg)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.8,.5,1)'})});
-}
 }
