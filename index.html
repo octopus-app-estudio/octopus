@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ca"><head><meta charset="utf-8">
 <title>Octopus: estudia amb els teus amics</title>
-<meta name="description" content="Octopus és la xarxa social dels estudiants: cronometra el que estudies, publica-ho i mira qui dels teus amics s'hi ha posat. Gratis.">
+<meta name="description" content="Octopus és la xarxa social dels estudiants: comparteix el teu dia amb una foto, mira què fan els teus amics i estudieu junts. Gratis, per a iPhone.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b1e2d7">
 <meta name="google-site-verification" content="primv5yKCGwcgECqq1vAYQfYx1tbeyQfl7x3gfL77WQ" />
@@ -42,7 +42,7 @@ h1 span{display:block}h1 .you{color:var(--deep)}
 .big{gap:11px;min-height:58px;padding:10px 28px;font-size:17px;margin-top:22px;box-shadow:0 14px 28px -8px rgb(9 48 40/.5)}
 .big svg{width:21px;height:21px}
 .note{font-size:14px;margin-top:12px}
-.pop{width:min(116vw,560px);max-width:none;margin:14px calc(50% - min(58vw,280px)) -34%}
+.pop{width:min(101vw,520px);max-width:none;margin:14px calc(50% - min(50.5vw,260px)) -30%}
 
 .try{background:var(--ink);color:#fff}
 .try .in{display:grid;gap:36px}
@@ -104,10 +104,10 @@ h1{font-size:clamp(46px,5.5vw,72px)}.hero p{font-size:19px}
 
 /* --- mes vida --- */
 .pop{position:relative;display:block;aspect-ratio:1066/1300;padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.pop .low{width:100%;height:100%}.pop .top{position:absolute;inset:0 0 auto;height:34.000%;background:url(pop-dalt.webp) 0 25%/100% 500% no-repeat}
+.pop .low{width:100%;height:100%}.pop .top{position:absolute;inset:0 0 auto;height:34.000%;background:url(pop8-dalt.webp) 0 25%/100% 500% no-repeat}
 .body{position:absolute;inset:0;display:block;transform-origin:50% 80%}
 .eye{position:absolute;aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center}
-.eye i{width:85.5%;aspect-ratio:1;background:url(ulls.webp) 0 0/200% 100%;transition:transform .16s ease-out}
+.eye i{width:85.5%;aspect-ratio:1;background:url(ulls8.webp) 0 0/200% 100%;transition:transform .16s ease-out}
 .eye.shut i{transform:scaleY(.07)!important;transition-duration:.07s}
 .bub{position:absolute;left:50%;top:6.5%;width:max-content;max-width:min(56%,260px);translate:-50% -72%;background:var(--ink);color:#fff;font-weight:600;font-size:15px;line-height:1.3;padding:11px 17px;border-radius:20px;opacity:0;scale:.6;transform-origin:50% 100%;transition:opacity .15s,scale .35s cubic-bezier(.34,2,.5,1);pointer-events:none}
 .bub::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;margin-left:-8px;background:inherit;rotate:45deg;border-radius:3px}
@@ -141,6 +141,7 @@ h1{font-size:clamp(46px,5.5vw,72px)}.hero p{font-size:19px}
 .g-hores{--p:#ffe08f;}.g-ganes{--p:#d9cffd;}.g-motivacio{--p:#fdcac4;}.g-excuses{--p:#ffd0a8;}.g-amics{--p:#c3e4f7;}
 .gs .card{position:relative;display:flex;flex-direction:column;min-height:212px;overflow:hidden;background:var(--p);color:var(--ink);border-radius:28px;padding:24px 24px 26px;text-decoration:none}.gs .card h3{font-size:clamp(27px,7.4vw,32px);line-height:1.1;letter-spacing:-.04em}.gs .card p{color:var(--ink);font-weight:600;line-height:1.35;margin-top:10px;max-width:calc(100% - 128px)}.gs .card small{font-size:15px;line-height:1.45;margin-top:10px;max-width:calc(100% - 128px)}.gs .card img{background:none;padding:0;border-radius:0;margin:0;position:absolute;right:-14px;bottom:-22px;width:158px;height:auto;transition:transform .4s cubic-bezier(.34,2,.5,1)}.gs .card.g-excuses img{right:2px}.gs .card:hover img{transform:translateY(-6px) rotate(-3deg)}.gs .card:hover h3{text-decoration:underline;text-underline-offset:5px}
 @media(min-width:800px){.gs .card{min-height:250px}.gs .card:nth-child(-n+3) p{max-width:none}.gs .card:nth-child(n+4) p{max-width:calc(100% - 170px)}}
+.track li{display:flex;flex-direction:column}.track .fon{margin-top:auto}
 </style>
 <script>document.documentElement.classList.add("js")</script></head><body>
 <header class="bar"><div class="in">
@@ -152,11 +153,11 @@ h1{font-size:clamp(46px,5.5vw,72px)}.hero p{font-size:19px}
 <main>
 <section class="hero"><div class="in"><div>
 <h1><span data-es="Tus amigos ya están estudiando.">Els teus amics ja estan estudiant.</span> <span class="you" data-es="¿Y tú?">I tu?</span></h1>
-<p data-es="Octopus es la red social de los estudiantes. Cronometra lo que estudias, publícalo y mira quién se ha puesto hoy.">Octopus és la xarxa social dels estudiants. Cronometra el que estudies, publica-ho i mira qui s'hi ha posat avui.</p>
+<p data-es="Octopus es la red social de los estudiantes. Comparte tu día con una foto, mira qué hacen tus amigos y ponte a estudiar con ellos.">Octopus és la xarxa social dels estudiants. Comparteix el teu dia amb una foto, mira què fan els teus amics i posa't a estudiar amb ells.</p>
 <a class="go big" data-store href="https://apps.apple.com/es/app/octoppus/id6819081433"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span data-es="Descargar en la App Store">Descarrega a l'App Store</span></a>
 <div class="note" id="note" data-es="Gratis, sin anuncios. Para iPhone.">Gratis, sense anuncis. Per a iPhone.</div>
 </div>
-<button class="pop" id="pop" type="button" aria-label="Un pop blanc subjecta un mòbil amb el cronòmetre d'Octopus. Toca'l perquè saludi."><span class="body"><img class="low" src="pop-baix.webp" alt=""><span class="top"></span><span class="eye" style="left:39.08%;top:20.86%;width:8.89%"><i style="background-position:0% 0"></i></span><span class="eye" style="left:51.98%;top:20.86%;width:8.89%"><i style="background-position:100% 0"></i></span></span><span class="bub" id="bub" aria-live="polite"></span></button>
+<button class="pop" id="pop" type="button" aria-label="Un pop blanc subjecta un mòbil amb el cronòmetre d'Octopus. Toca'l perquè saludi."><span class="body"><img class="low" src="pop8-baix.webp" alt=""><span class="top"></span><span class="eye" style="left:39.04%;top:20.86%;width:8.89%"><i style="background-position:0% 0"></i></span><span class="eye" style="left:52.03%;top:20.86%;width:8.89%"><i style="background-position:100% 0"></i></span></span><span class="bub" id="bub" aria-live="polite"></span></button>
 </div></section>
 
 <section class="film band"><div class="in"><div class="rv">
@@ -180,8 +181,9 @@ h1{font-size:clamp(46px,5.5vw,72px)}.hero p{font-size:19px}
 <section class="run" id="run"><div class="stick"><div class="in">
 <h2 data-es="Estudias, lo publicas y queda apuntado">Estudies, ho publiques i queda apuntat</h2>
 <input class="slide" id="slide" type="range" min="0" max="1000" step="1" value="0" autocomplete="off" aria-label="Passa les captures"></div></div>
-<div class="scroller"><ul class="track" id="track"><li><h3 data-es="Pon el cronómetro">Posa el cronòmetre</h3><p data-es="Elige la asignatura y estudia. El modo Focus te evita distracciones.">Tria l'assignatura i estudia. El mode Focus t'evita distraccions.</p><div class="fon"><img src="crono.webp" width="603" height="1311" alt="Pantalla del cronòmetre" data-es-alt="Pantalla del cronómetro"></div></li>
-<li><h3 data-es="Publica la sesión">Publica la sessió</h3><p data-es="Haz una foto y enseña qué has estudiado, cuánto rato y dónde.">Fes una foto i ensenya què has estudiat, quanta estona i on.</p><div class="fon"><img src="feed.webp" width="603" height="1311" alt="Una sessió publicada amb foto" data-es-alt="Una sesión publicada con foto"></div></li>
+<div class="scroller"><ul class="track" id="track"><li><h3 data-es="Pon el cronómetro">Posa el cronòmetre</h3><p data-es="Elige la asignatura y empieza. Tus amigos sabrán que te has puesto.">Tria l'assignatura i comença. Els teus amics sabran que t'hi has posat.</p><div class="fon"><img src="crono.webp" width="603" height="1311" alt="Pantalla del cronòmetre" data-es-alt="Pantalla del cronómetro"></div></li>
+<li><h3 data-es="Bloquea las apps">Bloqueja les apps</h3><p data-es="Activa el modo Focus y elige las que te distraen. No podrás entrar mientras estudias.">Activa el mode Focus i tria les que et distreuen. No hi podràs entrar mentre estudies.</p><div class="fon"><img src="focus.webp" width="603" height="1311" alt="El mode Focus activat al cronòmetre" data-es-alt="El modo Focus activado en el cronómetro"></div></li>
+<li><h3 data-es="Publica la sesión">Publica la sessió</h3><p data-es="Una foto, qué has estudiado y dónde. Tus amigos te dan likes y comentan.">Una foto, què has estudiat i on. Els teus amics hi posen likes i comenten.</p><div class="fon"><img src="feed.webp" width="603" height="1311" alt="Una sessió publicada amb foto" data-es-alt="Una sesión publicada con foto"></div></li>
 <li><h3 data-es="Adelanta a tus amigos">Avança els teus amics</h3><p data-es="Ranking del día, la semana, el mes y el año.">Rànquing del dia, la setmana, el mes i l'any.</p><div class="fon"><img src="rank.webp" width="603" height="1311" alt="Rànquing d'amics per hores d'estudi" data-es-alt="Ranking de amigos por horas de estudio"></div></li>
 <li><h3 data-es="Mira cómo avanzas">Mira com avances</h3><p data-es="Horas totales, media diaria y racha, por asignatura.">Hores totals, mitjana diària i ratxa, per assignatura.</p><div class="fon"><img src="stats.webp" width="603" height="1311" alt="Estadístiques d'un mes d'estudi" data-es-alt="Estadísticas de un mes de estudio"></div></li>
 <li><h3 data-es="Comparte apuntes">Comparteix apunts</h3><p data-es="Un grupo para tu clase, con chat y una carpeta por asignatura.">Un grup per a la teva classe, amb xat i una carpeta per assignatura.</p><div class="fon"><img src="notes.webp" width="603" height="1311" alt="Apunts del grup en carpetes" data-es-alt="Apuntes del grupo en carpetas"></div></li></ul></div></div></section>
@@ -213,7 +215,7 @@ h1{font-size:clamp(46px,5.5vw,72px)}.hero p{font-size:19px}
 
 <section class="how band guides" id="guies"><div class="in">
 <h2 data-es="Guías para estudiar mejor">Guies per estudiar millor</h2>
-<div class="cards gs"><a class="card g-hores" href="guies/quantes-hores-estudiar-al-dia.html" data-es-href="es/guias/cuantas-horas-estudiar-al-dia.html"><h3 data-es="Tiempo de estudio">Temps d’estudi</h3><p data-es="¿Cuántas horas hay que estudiar al día?">Quantes hores s’ha d’estudiar al dia?</p><img src="pops/hores-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-ganes" href="guies/no-tinc-ganes-destudiar.html" data-es-href="es/guias/no-tengo-ganas-de-estudiar.html"><h3 data-es="Horario">Horari</h3><p data-es="No tengo ganas de estudiar: ¿qué hago?">No tinc ganes d’estudiar: què puc fer?</p><img src="pops/ganes-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-motivacio" href="guies/motivacio-per-estudiar.html" data-es-href="es/guias/motivacion-para-estudiar.html"><h3 data-es="Motivación">Motivació</h3><p data-es="Motivación para estudiar: cómo encontrarla hoy">Motivació per estudiar: com trobar-la avui</p><img src="pops/motivacio-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-excuses" href="guies/deixar-de-procrastinar.html" data-es-href="es/guias/dejar-de-procrastinar.html"><h3 data-es="Procrastinación">Procrastinació</h3><p data-es="Cómo dejar de procrastinar (y de inventar excusas)">Com deixar de procrastinar (i d’inventar excuses)</p><img src="pops/excuses-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-amics" href="guies/estudiar-amb-amics.html" data-es-href="es/guias/estudiar-con-amigos.html"><h3 data-es="Amigos">Amics</h3><p data-es="Cómo estudiar con amigos sin acabar hablando">Com estudiar amb amics sense acabar xerrant</p><img src="pops/amics-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a></div></div></section>
+<div class="cards gs"><a class="card g-hores" href="guies/quantes-hores-estudiar-al-dia.html" data-es-href="es/guias/cuantas-horas-estudiar-al-dia.html"><h3 data-es="Tiempo de estudio">Temps d’estudi</h3><p data-es="¿Cuántas horas hay que estudiar al día?">Quantes hores s’ha d’estudiar al dia?</p><img src="pops/hores-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-ganes" href="guies/no-tinc-ganes-destudiar.html" data-es-href="es/guias/no-tengo-ganas-de-estudiar.html"><h3 data-es="Horario">Horari</h3><p data-es="Cómo hacerte un horario de estudio">Com fer-te un horari d’estudi</p><img src="pops/ganes-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-motivacio" href="guies/motivacio-per-estudiar.html" data-es-href="es/guias/motivacion-para-estudiar.html"><h3 data-es="Motivación">Motivació</h3><p data-es="Motivación para estudiar: cómo encontrarla hoy">Motivació per estudiar: com trobar-la avui</p><img src="pops/motivacio-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-excuses" href="guies/deixar-de-procrastinar.html" data-es-href="es/guias/dejar-de-procrastinar.html"><h3 data-es="Procrastinación">Procrastinació</h3><p data-es="Cómo dejar de procrastinar y empezar hoy">Com deixar de procrastinar i començar avui</p><img src="pops/excuses-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a><a class="card g-amics" href="guies/estudiar-amb-amics.html" data-es-href="es/guias/estudiar-con-amigos.html"><h3 data-es="Amigos">Amics</h3><p data-es="La red social de los estudiantes">La xarxa social dels estudiants</p><img src="pops/amics-mini.webp?v=2" width="360" height="360" alt="" loading="lazy"></a></div></div></section>
 
 <section class="end band"><div class="in">
 <h2 data-es="Tus amigos ya están.&#10;Solo faltas tú.">Els teus amics ja hi són.&#10;Només faltes tu.</h2>
