@@ -34,6 +34,9 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,num=n=>n.toLoca
 const press=(bs,b)=>bs.forEach(x=>x.setAttribute('aria-pressed',x===b));
 const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('octopus-'+k));localStorage.setItem('octopus-'+k,JSON.stringify(v))}catch{return null}};
 
+// Enllaços i icones d'abans del 28-12-2026: el temporitzador i el compte enrere eren dins de les guies
+{const u=location.search+location.hash,v=/[?#]temps=|#crono/.test(u)&&!$('crono')&&$('pla')?t('temporitzador','temporizador'):/[?#&](d|pau)=/.test(u)&&!$('pau')&&$('calc')?'examen':'';if(v)location.replace(v+'.html'+u)}
+
 // El pop: saluda, parla i segueix el dit o el ratolí
 const to=n=>getComputedStyle(document.body).getPropertyValue('--'+n).trim(),TONS=['t1','t2','t3','t4','t5','t6'].map(to),MIG=to('mid');  // tons de la guia, per als gràfics
 const pop=$('pop');let say=()=>{};
@@ -75,7 +78,7 @@ const cartell=async({W=1080,H=1080,tit,rod,num:nu,uni='',k})=>{const im=new Imag
     else{let m=430;do F(700,m-=10,-.06);while(x.measureText(nu).width>W-240);x.fillText(nu,cx,cy-90);F(700,66);x.fillText(uni,cx,cy+150)}}
   if(!ample)x.drawImage(im,W-420,H-400,410,410);x.textAlign='left';x.textBaseline='alphabetic';F(600,ample?25:28,-.01);if(!ample||!nu)x.fillText('octopus-app-estudio.github.io/octopus',ample?60:54,H-46);return c};
 // Al mòbil obre el menú de compartir amb la imatge i l'enllaç; a l'ordinador, WhatsApp amb l'enllaç, que ja porta la seva vista prèvia
-const envia=(b,m,fes)=>{let fitxer=null,torn=0,tm;const pinta=()=>{clearTimeout(tm);fitxer=null;const n=++torn;tm=setTimeout(async()=>{const D=fes();if(!D)return;try{const c=await cartell(D),f=await new Promise(r=>c.toBlob(r,'image/png'));if(f&&n===torn)fitxer=new File([f],`octopus-${D.nom}.png`,{type:'image/png'})}catch{}},350)};
+const envia=(b,m,fes)=>{let fitxer=null,torn=0,tm;const pinta=()=>{clearTimeout(tm);fitxer=null;const n=++torn;tm=setTimeout(async()=>{const D=fes();if(!D)return;try{const c=await(D.fes?D.fes():cartell(D)),f=await new Promise(r=>c.toBlob(r,'image/png'));if(f&&n===torn)fitxer=new File([f],`octopus-${D.nom}.png`,{type:'image/png'})}catch{}},350)};
   b.addEventListener('click',async()=>{const D=fes();if(!D)return;const txt=D.txt+'\n'+D.url;m.textContent='';
     if(matchMedia('(pointer:coarse)').matches&&navigator.share){try{await navigator.share(fitxer&&navigator.canShare&&navigator.canShare({files:[fitxer]})?{files:[fitxer],text:txt}:{text:txt});return}catch(e){if(e.name==='AbortError')return}}
     const w=open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');if(w)w.opener=null;else try{await navigator.clipboard.writeText(txt);m.textContent=t('Copiat. Enganxa-ho on vulguis.','Copiado. Pégalo donde quieras.')}catch{}});return pinta};
@@ -180,7 +183,6 @@ if($('pla')){
 
 // --- Calculadora per universitat i carrera ---
 if($('calc')){
-  const show=(o,big,txt)=>{o.replaceChildren(...(big?[el('b',big)]:[]),txt)},val=i=>$(i).value===''?NaN:+$(i).value;
   const up=$('calc').dataset.up,U=JSON.parse($('unis').textContent),DATA={},COL=['t1','deep','t3','mid','t4','ink','acc','t8'].map(to),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),half=x=>Math.max(.5,Math.round(x*2)/2),K='calc'+(es?'-es':'');
   const BAT=t(['Català','Castellà','Anglès','Història','Matemàtiques','Física'],['Catalán','Castellano','Inglés','Historia','Matemáticas','Física']);
   const old=keep(K),S=old&&old.v===3?old:{v:3,m:'uni',u:'',g:'',c:0,p:0,d:5,w:6,h:null,s:null};
@@ -253,7 +255,11 @@ if($('calc')){
   // Llegeix línies com «Càlcul I 6», «Càlcul I (6 ECTS)» o «Càlcul I, 7,5 crèdits»
   $('llegeix').addEventListener('click',()=>{const L=$('enganxa').value.split(/\n/).map(l=>{const m=l.trim().match(/^(.*?)[\s,;:|(–-]+(\d{1,2}(?:[.,]\d)?)\s*(?:ects|cr[eèé]dit\w*|cr\.?)?\)?\.?$/i);return m&&m[1].trim()?[m[1].trim().slice(0,70),clamp(+m[2].replace(',','.'),1,30),2]:l.trim()?[l.trim().slice(0,70),6,2]:null}).filter(Boolean).slice(0,12);if(L.length){S.s=L;rows();$('asg').scrollIntoView({block:'center'})}});
   get(S.u).then(()=>{if(S.u&&S.u!=='x'&&S.g&&S.g!=='x'&&!deg()){S.g='';S.c=S.p=0}else if(deg()&&!cur()){S.c=S.p=0;load()}sel()});
-  // Compte enrere: el teu examen o la selectivitat, en directe
+}
+
+// --- Compte enrere: el teu examen o la selectivitat, en directe ---
+if($('pau')){
+  const show=(o,big,txt)=>{o.replaceChildren(...(big?[el('b',big)]:[]),txt)},val=i=>$(i).value===''?NaN:+$(i).value;
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,now=new Date(),PAU=new Date(2027,5,1,9),qb=all('#qx button'),KE='examen',se=keep(KE)||{};
   if(PAU<now)qb[1].hidden=true;let sel1=se.v==='s'&&PAU>now?'s':'e';$('en').value=se.n||'';$('eh').value=se.h||'09:00';$('ex').min=iso(now);$('ex').value=se.d&&se.d>=iso(now)?se.d:iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+14,12));
   const fita=()=>{if(sel1==='s')return PAU;const [y,m,d]=$('ex').value.split('-').map(Number),[h,mi]=($('eh').value||'09:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
@@ -272,25 +278,6 @@ if($('calc')){
     const tot=Math.max(1,Math.round(n/7*w*h));show($('outp'),tot.toLocaleString(es?'es-ES':'ca-ES')+(tot===1?t(' hora d’estudi',' hora de estudio'):t(' hores d’estudi',' horas de estudio')),s>1?t(`Unes ${num(Math.round(tot/s*2)/2)} hores per assignatura.`,`Unas ${num(Math.round(tot/s*2)/2)} horas por asignatura.`):t(`Si estudies ${h} h al dia, ${w} dies per setmana.`,`Si estudias ${h} h al día, ${w} días por semana.`))};
   qb.forEach(b=>b.addEventListener('click',()=>{sel1=b.dataset.v;visita=null;pau()}));['en','ex','eh'].forEach(i=>$(i).addEventListener('input',()=>visita=null));['en','ex','eh','hd','dw','as'].forEach(i=>$(i).addEventListener('input',pau));pau();setInterval(()=>{if(!document.hidden)seg()},1000);if(visita)ampla();
 
-  // Repàs (Cepeda 2008): esperar un 20-40 % del que falta del repàs a l'examen a una setmana, 5-10 % a un any; entremig, interpolat
-  const DAY=864e5,num1=s=>{const [y,m,d]=s.split('-').map(Number);return s?Date.UTC(y,m-1,d)/DAY:NaN},fd=(n,o)=>new Intl.DateTimeFormat(es?'es-ES':'ca-ES',{timeZone:'UTC',...o}).format(new Date(n*DAY)).replace(',',''),llarg=n=>fd(n,{weekday:'long',day:'numeric',month:'long'}),curt=n=>fd(n,{weekday:'short',day:'numeric',month:'short'});
-  let nou=!!se.nou;$('ult').max=iso(now);$('ult').value=se.u&&se.u<=iso(now)?se.u:iso(now);$('rx').min=iso(now);$('rx').value=$('ex').value;
-  const rep=()=>{const avui=num1(iso(new Date())),S=nou?avui:num1($('ult').value),E=num1($('rx').value),fi=E-1,rel=n=>n===avui?t('avui','hoy'):n===avui+1?t('demà','mañana'):llarg(n);
-    keep(KE,{...(keep(KE)||{}),u:$('ult').value,nou});$('nou').setAttribute('aria-pressed',nou);$('ult').disabled=nou;
-    const no=isNaN(E)||E<avui?t('Posa el dia de l’examen: ha de ser avui o més endavant.','Pon el día del examen: tiene que ser hoy o más adelante.'):!nou&&(isNaN(S)||S>avui)?t('Posa un dia que ja hagi passat. Si encara no has estudiat el tema, toca «Encara no l’he estudiat».','Pon un día que ya haya pasado. Si aún no has estudiado el tema, toca «Aún no lo he estudiado».'):E===avui?t('L’examen és avui. Fes una ullada curta al que més et costa i ves-hi tranquil·lament. Molta sort!','El examen es hoy. Échale un vistazo corto a lo que más te cuesta y ve con calma. ¡Mucha suerte!'):'';
-    $('rno').textContent=no;$('rno').hidden=!no;$('rsi').hidden=!!no;if(no)return;
-    const n=E-S,k=Math.min(1,Math.max(0,Math.log(n/7)/Math.log(365/7))),g=f=>{f*=Math.pow(.25,k);return Math.max(1,Math.round(n*f/(1+f)))},dins=x=>Math.min(fi,Math.max(avui,x)),tard=S+g(.4)<avui,A=dins(S+g(.2)),B=dins(S+g(.4)),just=fi===avui;
-    $('r1').textContent=rel(A);$('r2').textContent=rel(fi);
-    $('r1t').textContent=just?(nou?t('L’examen és demà: estudia primer el més important.','El examen es mañana: estudia primero lo más importante.'):t('L’examen és demà: ves directe al que no et surt.','El examen es mañana: ve directo a lo que no te sale.')):tard?t('Ja fa dies que el vas estudiar. Com més aviat t’hi posis, millor.','Hace días que lo estudiaste. Cuanto antes te pongas, mejor.'):B>A?t(`Com a molt tard, ${rel(B)}.`,`Como muy tarde, ${rel(B)}.`):t('És el millor moment: ni massa aviat ni massa tard.','Es el mejor momento: ni demasiado pronto ni demasiado tarde.');
-    $('r2t').textContent=t('El dia abans de l’examen. I a dormir d’hora.','El día antes del examen. Y a dormir pronto.');
-    const L=[],nom=$('en').value.trim(),M=Math.min(3,Math.floor((fi-B)/14)),posa=(d,a,b,r)=>L.push([d,a,b,r]);
-    if(nou)posa(avui,t('Estudia el tema','Estudia el tema'),just?t('Només el més important.','Solo lo más importante.'):t('Per primera vegada, amb calma.','Por primera vez, con calma.'),1);else posa(S,t('Vas estudiar el tema','Estudiaste el tema'),'',1);
-    if(A<fi)posa(A,t('Mira-te’l','Míratelo'),t('Tanca els apunts i escriu el que recordis. Després mira què t’has deixat.','Cierra los apuntes y escribe lo que recuerdes. Después mira qué te has dejado.'));
-    for(let i=1;i<=M;i++)posa(Math.round(B+(fi-B)*i/(M+1)),t('Torna-hi un moment','Vuelve un momento'),t('Només el que l’última vegada no et va sortir.','Solo lo que la última vez no te salió.'));
-    posa(fi,t('Acaba de repassar','Acaba de repasar'),t('Fes-te preguntes com si fos l’examen.','Hazte preguntas como si fuera el examen.'));posa(E,nom?`Examen de ${nom}`:t('Examen','Examen'),'',1);
-    $('rtl').replaceChildren(...L.map(([d,a,b,r])=>{const l=el('li'),x=el('div');if(r)l.className='r';const m=el('time',d===avui?t('Avui','Hoy'):curt(d));m.dateTime=new Date(d*DAY).toISOString().slice(0,10);x.append(el('b',a));if(b)x.append(el('p',b));l.append(m,x);return l}))};
-  $('ult').addEventListener('input',rep);$('nou').addEventListener('click',()=>{nou=!nou;rep()});$('en').addEventListener('input',rep);
-  $('ex').addEventListener('input',()=>{$('rx').value=$('ex').value;rep()});$('rx').addEventListener('input',()=>{$('ex').value=$('rx').value;pau();rep()});rep();
 }
 
 // --- Cronòmetre curt, estat d'ànim, excuses i llistes ---
@@ -323,9 +310,6 @@ if($('clock')){
     bs.forEach(b=>b.addEventListener('click',()=>pick(b)));pick(bs[0]);$('ago').addEventListener('click',()=>{set(+$('ago').dataset.m);start();idle(false);$('run').focus({preventScroll:true})});
   }
 }
-all('.flip button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('.f').setAttribute('aria-hidden',on);b.querySelector('.b').setAttribute('aria-hidden',!on)}));
-{const ck=all('.ticks input'),cnt=()=>{const n=ck.filter(c=>c.checked).length;$('tk').textContent=n===ck.length?t('Tot a punt. Ja no tens excusa.','Todo listo. Ya no tienes excusa.'):t(`${n} de ${ck.length} fets`,`${n} de ${ck.length} hechos`)};ck.forEach(c=>c.addEventListener('change',cnt));if(ck.length)cnt();}
-
 // --- Temporitzador d'estudi: compta amb l'hora real, així no s'atura amb la pantalla bloquejada ni en una altra pestanya ---
 if($('roda')){
   const bs=all('#tria button'),K='temp',T=document.title,sec=$('crono'),fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`,hora=ms=>new Date(ms).toLocaleTimeString(es?'es-ES':'ca-ES',{hour:'2-digit',minute:'2-digit'});
@@ -366,75 +350,39 @@ if($('tela')){
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});msg(t('Si l’has desat, posa’l des de les fotos: Compartir, Fons de pantalla.','Si lo has guardado, ponlo desde las fotos: Compartir, Fondo de pantalla.'));return}catch(e){if(e.name==='AbortError')return}}
     const a=el('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);msg(t('Desat a les descàrregues.','Guardado en las descargas.'))});
 
-  const g1=all('#ap1 button'),g2=all('#ap2 button'),on=g=>g.find(b=>b.getAttribute('aria-pressed')==='true').textContent,bet=()=>{const r=on(g1),s=t(`T’hi apostes alguna cosa?\nRepte: ${r[0].toLowerCase()+r.slice(1)}.\nQui perd, ${on(g2)}.\nEns instal·lem Octopus i publiquem cada sessió: així hi ha proves. T’hi atreveixes?`,`¿Te apuestas algo?\nReto: ${r[0].toLowerCase()+r.slice(1)}.\nQuien pierde, ${on(g2)}.\nNos instalamos Octopus y publicamos cada sesión: así hay pruebas. ¿Te atreves?`);$('apm').textContent=s;$('apw').href='https://wa.me/?text='+encodeURIComponent(s+'\n'+$('apm').dataset.app)};
-  [g1,g2].forEach(g=>g.forEach(b=>b.addEventListener('click',()=>{press(g,b);bet()})));bet();
-
-  // Cadena: les tres últimes setmanes, de dilluns a diumenge
-  const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),S=new Set(keep('cadena')||[]);
-  const cad=()=>{const now=plus(new Date(),0),ini=plus(now,-((now.getDay()+6)%7)-14),N=t(['Dl','Dt','Dc','Dj','Dv','Ds','Dg'],['L','M','X','J','V','S','D']);
-    let r=0;for(let i=S.has(key(now))?0:1;S.has(key(plus(now,-i)));i++)r++;
-    $('ratxa').textContent=!r?t('Encara no en portes cap. Marca avui.','Aún no llevas ninguno. Marca hoy.'):S.has(key(now))?t(`Portes ${r} ${r>1?'dies seguits':'dia'}. ${r>6?'Això ja és un costum.':'Fins demà.'}`,`Llevas ${r} ${r>1?'días seguidos':'día'}. ${r>6?'Esto ya es una costumbre.':'Hasta mañana.'}`):t(`Portes ${r} ${r>1?'dies seguits':'dia'}. Avui encara no l’has marcat.`,`Llevas ${r} ${r>1?'días seguidos':'día'}. Hoy aún no lo has marcado.`);
-    $('dgrid').replaceChildren(...N.map(n=>el('b',n)),...Array.from({length:21},(_,i)=>{const d=plus(ini,i),k=key(d),b=el('button',d.getDate()),fut=d>now;b.type='button';b.disabled=fut;b.setAttribute('aria-pressed',S.has(k));b.setAttribute('aria-label',d.toLocaleDateString(es?'es-ES':'ca-ES',{weekday:'long',day:'numeric',month:'long'}));if(k===key(now))b.className='avui';
-      b.addEventListener('click',()=>{S.has(k)?S.delete(k):S.add(k);keep('cadena',[...S].slice(-400));cad();$('dgrid').children[7+i].focus({preventScroll:true})});return b}))};cad();
 }
 
-// --- Excuses ---
-if($('torre')){
-  const ct=$('ct'),cd=$('cd'),cw=$('cw'),per=(n,d)=>{const v=n/d;return v>=1?`${num(v)} ${v===1?t('tema al dia','tema al día'):t('temes al dia','temas al día')}`:t(`1 tema cada ${num(d/n)} dies`,`1 tema cada ${num(d/n)} días`)};
-  const cost=()=>{const n=+ct.value,d=+cd.value;cw.max=d-1;const w=Math.min(+cw.value,d-1),a=n/d,b=n/(d-w);$('ctv').textContent=n;$('cdv').textContent=d;$('cwv').textContent=w;
-    $('c0').textContent=per(n,d);$('c1').textContent=per(n,d-w);$('c1l').textContent=w?t(`Si esperes ${w} ${w>1?'dies':'dia'}`,`Si esperas ${w} ${w>1?'días':'día'}`):t('Si esperes…','Si esperas…');
-    $('torre').replaceChildren(...Array.from({length:d},(_,i)=>{const e=el('i');if(i<w)e.className='z';e.style.height=i<w?'6%':Math.max(6,Math.min(1,b/a/5)*100)+'%';return e}));
-    const x=b/a;$('cs').textContent=!w?t('Són els temes de cada dia. Ara prova d’esperar una mica.','Son los temas de cada día. Ahora prueba a esperar un poco.'):x<1.35?t('De moment ho pots salvar. Comença demà com a molt tard.','De momento lo puedes salvar. Empieza mañana como muy tarde.'):x<2?t(`Cada dia et tocarà un ${Math.round((x-1)*100)} % més.`,`Cada día te tocará un ${Math.round((x-1)*100)} % más.`):x<4?t(`Cada dia et tocarà ${num(x)} vegades més feina que si comencessis avui.`,`Cada día te tocará ${num(x)} veces la tarea de empezar hoy.`):t(`${num(x)} vegades la feina d’avui, cada dia. Millor obre la llibreta ara.`,`${num(x)} veces la tarea de hoy, cada día. Mejor abre la libreta ahora.`)};
-  [ct,cd,cw].forEach(e=>e.addEventListener('input',cost));cost();
-
-  // Test: quin pop ets. El resultat es pot compartir com a imatge
-  const PO=[['perfecte','#f58d49','#4a2000'],['espantat','#7a3509','#ffffff'],['distret','#ffe3cb','#4a2000'],['minut','#ffc08f','#4a2000']],
-    T=t([['el pop perfeccionista','No comences perquè vols que surti rodó, i mentre no comences no pot sortir malament.','Fes una versió lletja en vint minuts. Lletja a posta. Demà l’arregles: corregir costa menys que començar.'],['el pop espantat','No és que no vulguis: és que et fa por no saber-ne. I com més ho evites, més gran es fa.','Comença per l’exercici més fàcil del tema, amb els apunts oberts. Avui no toca demostrar res.'],['el pop distret','Tens ganes de fer-ho, però sempre hi ha una cosa que brilla més.','Mòbil a una altra habitació, una sola pestanya i blocs de 25 minuts. Ara, abans de seguir llegint.'],['el pop d’última hora','La pressió t’ha salvat algun cop, i per això hi confies. El dia que dos exàmens caiguin junts, no et salvarà.','Posa’t una data falsa tres dies abans i digues a un amic que aquell dia l’hi ensenyaràs acabat.']],
-    [['el pulpo perfeccionista','No empiezas porque quieres que salga redondo, y mientras no empiezas no puede salir mal.','Haz una versión fea en veinte minutos. Fea a propósito. Mañana la arreglas: corregir cuesta menos que empezar.'],['el pulpo asustado','No es que no quieras: es que te da miedo no saber. Y cuanto más lo evitas, más grande se hace.','Empieza por el ejercicio más fácil del tema, con los apuntes abiertos. Hoy no toca demostrar nada.'],['el pulpo distraído','Tienes ganas de hacerlo, pero siempre hay algo que brilla más.','Móvil en otra habitación, una sola pestaña y bloques de 25 minutos. Ahora, antes de seguir leyendo.'],['el pulpo de última hora','La presión te ha salvado alguna vez, y por eso confías en ella. El día que dos exámenes caigan juntos, no te salvará.','Ponte una fecha falsa tres días antes y dile a un amigo que ese día se lo enseñarás terminado.']]),
-    lloc=document.body.dataset.up+'fons/',web=document.querySelector('link[rel=canonical]').href;let meu=-1,carta=null;
-  // Imatge de 1080 x 1350 amb el pop, el tipus i l'adreça
-  const pinta=async k=>{carta=null;const [id,bg,fg]=PO[k],im=new Image();im.src=`${lloc}pop-${id}.webp?v=${document.body.dataset.v}`;await Promise.all([im.decode(),document.fonts.load('700 90px Sora')]);const c=el('canvas'),x=c.getContext('2d'),W=1080,H=1350;c.width=W;c.height=H;x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';if('letterSpacing' in x)x.letterSpacing='-3px';
-    x.font='600 50px Sora,sans-serif';x.fillText(t('Soc','Soy'),W/2,130);const n=T[k][0];let s=110;do x.font=`700 ${s-=4}px Sora,sans-serif`;while(x.measureText(n).width>W-110);x.fillText(n,W/2,240);x.drawImage(im,115,280,850,850);if('letterSpacing' in x)x.letterSpacing='-1px';
-    x.font='600 42px Sora,sans-serif';x.fillText(t('I tu, quin pop ets?','¿Y tú, qué pulpo eres?'),W/2,1215);x.font='400 27px Sora,sans-serif';x.fillText('octopus-app-estudio.github.io/octopus',W/2,1275);const b=await new Promise(r=>c.toBlob(r,'image/png'));if(b&&meu===k)carta=new File([b],`octopus-${id}.png`,{type:'image/png'})};
-  const test=()=>{const v=all('#qs input:checked').map(i=>+i.value),n=all('#qs fieldset').length,ok=v.length===n;$('tr').hidden=!ok;$('tp').textContent=ok?'':t(`${v.length} de ${n} contestades`,`${v.length} de ${n} contestadas`);if(!ok)return;
-    const c=[0,0,0,0];v.forEach((k,i)=>c[k]+=1+(i===2?.5:0));const k=c.indexOf(Math.max(...c)),nou=meu<0;if(k===meu)return;meu=k;const [a,b,d]=T[k];$('tr').style.background=PO[k][1];$('tr').style.color=PO[k][2];$('ti').src=`${lloc}pop-${PO[k][0]}.webp?v=${document.body.dataset.v}`;$('th').textContent=t('Ets ','Eres ')+a;$('tw').textContent=b;$('td').textContent=d;$('tms').textContent='';
-    $('twa').href='https://wa.me/?text='+encodeURIComponent(t(`Soc ${a}. I tu, quin pop ets?`,`Soy ${a}. ¿Y tú, qué pulpo eres?`)+'\n'+web+'#test');pinta(k).catch(()=>{});
-    if(!calm)$('ti').animate([{transform:'scale(.7) rotate(-8deg)',opacity:0},{transform:'none',opacity:1}],{duration:560,easing:'cubic-bezier(.3,1.5,.5,1)'});if(nou)$('tr').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})};
-  all('#qs input').forEach(i=>{i.checked=false;i.addEventListener('change',test)});test();
-  $('tsh').addEventListener('click',async()=>{const msg=s=>$('tms').textContent=s;if(!carta)return msg(t('Un segon, que l’estic dibuixant. Torna-ho a prémer.','Un segundo, que lo estoy dibujando. Vuelve a pulsar.'));
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[carta]})){try{await navigator.share({files:[carta],text:web+'#test'});return}catch(e){if(e.name==='AbortError')return}}
-    const a=el('a'),u=URL.createObjectURL(carta);a.href=u;a.download=carta.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3);msg(t('Desat a les descàrregues.','Guardado en las descargas.'))});
-
-  const pac=()=>{const v=i=>$(i).value.trim()||'…',s=t(`Quan ${v('p1')}, aniré a ${v('p2')} i faré ${v('p3')}.`,`Cuando ${v('p1')}, iré a ${v('p2')} y haré ${v('p3')}.`);$('pm').textContent=s;wapp($('pw'),s+t('\nSi no ho faig, tens permís per riure’t de mi.','\nSi no lo hago, tienes permiso para reírte de mí.'))};['p1','p2','p3'].forEach(i=>$(i).addEventListener('input',pac));pac();
-
-  // Bingo d'un mes: cada fila sencera suma 30 min i les 16 caselles, 90 min més. Compta 30 dies des de la primera casella
-  const bb=all('#bg button'),FI=[0,1,2,3].map(f=>[0,1,2,3].map(k=>f*4+k)),MES=30*864e5,durada=m=>m>=60?`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`:`${m} min`,dia=d=>new Date(d).toLocaleDateString(es?'es-ES':'ca-ES',{day:'numeric',month:'long'});
-  let B=keep('bingo-mes');if(!B||!Array.isArray(B.c)||B.c.length!==16)B={i:0,c:Array(16).fill(0),f:0};
-  const bin=u=>{const n=B.c.filter(Boolean).length,W=FI.filter(l=>l.every(i=>B.c[i])),tot=W.length*30+(n===16?90:0),fi=B.i&&Date.now()>B.i+MES;B.f=Math.min(B.f,tot);const falta=tot-B.f;keep('bingo-mes',B);
-    bb.forEach((b,i)=>{b.setAttribute('aria-pressed',!!B.c[i]);b.disabled=!!fi;b.classList.toggle('win',W.some(l=>l.includes(i)))});
-    $('bd').textContent=!B.i?t('El mes comença amb la primera casella','El mes empieza con la primera casilla'):fi?t('S’ha acabat el mes','Se ha acabado el mes'):t(`Fins al ${dia(B.i+MES)}`,`Hasta el ${dia(B.i+MES)}`);
-    $('bt').textContent=falta?t(`Et toquen ${durada(falta)} extra`,`Te tocan ${durada(falta)} extra`):tot?t('Tot pagat!','¡Todo pagado!'):t('0 min extra','0 min extra');
-    $('bn').textContent=t(`${n} de 16 excuses, ${W.length} ${W.length===1?'línia':'línies'}${n===16?' i bingo':''}.`,`${n} de 16 excusas, ${W.length} ${W.length===1?'línea':'líneas'}${n===16?' y bingo':''}.`)+(B.f?t(` Ja n’has fet ${durada(B.f)}.`,` Ya has hecho ${durada(B.f)}.`):'');$('bf').hidden=!falta;
-    if(u&&tot>u.tot){say(n===16?'Bingo!':t('Línia! 30 minuts més.','¡Línea! 30 minutos más.'));if(!calm)bb.filter(b=>b.classList.contains('win')).forEach((b,i)=>b.animate([{transform:'none'},{transform:'scale(1.12) rotate(-3deg)'},{transform:'none'}],{duration:420,delay:i*50}))}
-    wapp($('bw'),t(`Repte d’un mes: bingo d’excuses per no estudiar. Una línia són 30 minuts més d’estudi, i el bingo, 1 h 30 min. ${n?`Jo ja en porto ${n} de 16. `:''}T’hi apuntes?`,`Reto de un mes: bingo de excusas para no estudiar. Una línea son 30 minutos más de estudio, y el bingo, 1 h 30 min. ${n?`Yo ya llevo ${n} de 16. `:''}¿Te apuntas?`));return {tot}};
-  let ult=bin();bb.forEach((b,i)=>b.addEventListener('click',()=>{B.c[i]=B.c[i]?0:1;if(!B.i)B.i=Date.now();ult=bin(ult)}));$('bf').addEventListener('click',()=>{B.f+=30;ult=bin(ult)});$('bx').addEventListener('click',()=>{B={i:0,c:Array(16).fill(0),f:0};ult=bin()});
+// --- Procrastinació: la feina que s'ajorna, en quatre passos ---
+if($('trenca')){
+  const P=JSON.parse($('trenca').dataset.passos),bs=all('#tq button'),d=new Date(Date.now()+36e5);let k='examen',fets=0;
+  $('tl2').value=`${String(d.getHours()).padStart(2,'0')}:00`;
+  const que=()=>{const n=$('tn').value.trim(),q={examen:t('l’examen','el examen'),treball:t('el treball','el trabajo'),exercicis:t('els exercicis','los ejercicios'),lectura:t('la lectura','la lectura')}[k];return n?q+t(/^[aeiouàèéíòóúh]/i.test(n)?' d’':' de ',' de ')+n:q};
+  const draw=nou=>{press(bs,bs.find(b=>b.dataset.v===k));
+    $('tps').replaceChildren(...P[k].map(([m,s],i)=>{const li=el('li',null,i<fets?'fet':i===fets?'ara':''),b=el('button',null),x=el('span');b.type='button';b.disabled=i>fets;b.setAttribute('aria-pressed',i<fets);x.append(el('b',s),el('small',i===fets?t(`Ara, ${m} minuts`,`Ahora, ${m} minutos`):`${m} min`));b.append(el('i',i<fets?'✓':i+1),x);
+      b.addEventListener('click',()=>{fets=i<fets?i:i+1;draw(1);const n=$('tps').children[Math.min(fets,3)].firstChild;n.focus({preventScroll:true})});li.append(b);return li}));
+    $('tft').textContent=[t('Fes el primer i toca’l quan el tinguis.','Haz el primero y tócalo cuando lo tengas.'),t('Ja has començat. Això era el difícil.','Ya has empezado. Eso era lo difícil.'),t('Dos de quatre. Segueix, que ara va sol.','Dos de cuatro. Sigue, que ahora va solo.'),t('Només te’n queda un.','Solo te queda uno.'),t('Fet. Ja no ho estàs deixant per demà.','Hecho. Ya no lo estás dejando para mañana.')][fets];
+    if(nou&&fets)say([,t('Molt bé! El següent.','¡Muy bien! El siguiente.'),t('Vas llançat.','Vas lanzado.'),t('Un més!','¡Uno más!'),t('Vuit aplaudiments.','Ocho aplausos.')][fets]);
+    const h=$('tl2').value,s=t(`Avui ${k==='examen'?'preparo':'faig'} ${que()}.${h?` A les ${h} t’ensenyo què he fet.`:''} Si no t’escric, reclama-m’ho.`,`Hoy ${k==='examen'?'preparo':'hago'} ${que()}.${h?` A las ${h} te enseño lo que he hecho.`:''} Si no te escribo, reclámamelo.`).replace('a els','als');$('tmsg').textContent=s;wapp($('twp'),s)};
+  bs.forEach(b=>b.addEventListener('click',()=>{k=b.dataset.v;fets=0;draw()}));['tn','tl2'].forEach(i=>$(i).addEventListener('input',()=>draw()));draw();
 }
 
-// --- Amb amics ---
-if($('deck')){
-  const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,bb=all('#blk button'),nb=all('#num button');let blk=50,n=2;
-  const plan=()=>{const [h,m]=($('hi').value||'17:00').split(':').map(Number);let x=h*60+m;const rest=blk>=40?10:5,L=[];
-    for(let i=0;i<n;i++){L.push([x,x+blk,t(`Bloc ${i+1}, en silenci`,`Bloque ${i+1}, en silencio`),0,blk]);x+=blk;L.push([x,x+rest,t('Descans','Descanso'),1,rest]);x+=rest}
-    L.push([x,x+30,t('Preguntes, sense apunts','Preguntas, sin apuntes'),0,30]);x+=30;
-    $('ses').replaceChildren(...L.map(([a,b,s,r,w])=>{const li=el('li',null,r?'r':''),d=el('div');li.style.setProperty('--w',w);d.append(el('b',s));li.append(el('time',hm(a)+' – '+hm(b)),d);return li}));
-    const l=$('ll').value.trim()||'…',q=$('ta').value.trim();
-    $('msg').textContent=t(`Quedem a les ${hm(h*60+m)}. Lloc: ${l}.\n${n} blocs de ${blk} minuts en silenci, descansos junts i al final ens fem preguntes. A les ${hm(x)}, fora.\nDigueu què acabareu cadascú.${q?` Jo: ${q}.`:''}`,`Quedamos a las ${hm(h*60+m)}. Sitio: ${l}.\n${n} bloques de ${blk} minutos en silencio, descansos juntos y al final nos preguntamos. A las ${hm(x)}, fuera.\nDecid qué vais a terminar cada uno.${q?` Yo: ${q}.`:''}`)};
-  const wag=()=>$('wag').href='https://wa.me/?text='+encodeURIComponent($('msg').textContent+'\n'+document.querySelector('link[rel=canonical]').href);new MutationObserver(wag).observe($('msg'),{childList:true,characterData:true,subtree:true});
-  bb.forEach(b=>b.addEventListener('click',()=>{blk=+b.dataset.m;press(bb,b);plan()}));nb.forEach(b=>b.addEventListener('click',()=>{n=+b.dataset.m;press(nb,b);plan()}));['hi','ll','ta'].forEach(i=>$(i).addEventListener('input',plan));plan();
-  const Q=t(['Explica-m’ho com si tingués deu anys.','Posa’m un exemple que no surti als apunts.','Digues-me tres idees del tema. Tens trenta segons.','Quina pregunta posaries tu a l’examen?','En què s’assemblen els dos últims conceptes? I en què no?','Dibuixa-ho sense escriure cap paraula.','Què és el que menys entens d’aquest tema?','Defineix-ho en una sola frase.','Per què és així i no a l’inrevés?','Digues una cosa falsa del tema i que l’altre trobi l’error.','Resumeix la pàgina que vulguis en deu paraules.','Què passaria si traiéssim aquesta part del tema?'],
-   ['Explícamelo como si tuviera diez años.','Ponme un ejemplo que no salga en los apuntes.','Dime tres ideas del tema. Tienes treinta segundos.','¿Qué pregunta pondrías tú en el examen?','¿En qué se parecen los dos últimos conceptos? ¿Y en qué no?','Dibújalo sin escribir ninguna palabra.','¿Qué es lo que menos entiendes de este tema?','Defínelo en una sola frase.','¿Por qué es así y no al revés?','Di algo falso del tema y que el otro encuentre el error.','Resume la página que quieras en diez palabras.','¿Qué pasaría si quitáramos esta parte del tema?']);
-  let bag=[],c=0;const deck=$('deck'),draw=()=>{if(!bag.length)bag=Q.map((_,i)=>i).sort(()=>Math.random()-.5);const i=bag.pop();$('qt').textContent=Q[i];$('qn').textContent=t(`Pregunta ${++c}`,`Pregunta ${++c}`).replace(/\d+/,c);deck.classList.remove('new');void deck.offsetWidth;deck.classList.add('new')};
-  $('draw').addEventListener('click',draw);
-  const wb=all('#when button'),D={a:[81,75],b:[40,61]},bars=k=>D[k].forEach((v,i)=>{$('b'+i).style.width=v+'%';$('v'+i).textContent=v+' %'});wb.forEach(b=>b.addEventListener('click',()=>{press(wb,b);bars(b.dataset.v);$('vs').textContent=b.dataset.v==='a'?t('Acabats d’estudiar, sembla que rellegir funciona millor.','Recién estudiado, parece que releer funciona mejor.'):t('Una setmana després, els que es van fer preguntes recorden molt més.','Una semana después, los que se hicieron preguntas recuerdan mucho más.')}));bars('a');
+// --- Amics: prova d'una publicació. La foto no surt del navegador si no s'envia ---
+if($('publi')){
+  const V=(i,d)=>$(i).value.trim()||d,im=$('pi6');let foto=false;
+  const dur=m=>[m>59?Math.floor(m/60)+' h':'',m%60?m%60+' min':''].filter(Boolean).join(' '),dades=()=>({n:V('pn',t('Júlia','Julia')),q:V('pq','Mates'),o:V('po','Biblioteca'),d:dur(+$('pt').value)});
+  const caixa=(x,X,Y,A,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+A,Y,X+A,Y+H,r);x.arcTo(X+A,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+A,Y,r);x.closePath()};
+  const fes=async()=>{await Promise.all([im.decode(),document.fonts.load('700 90px Sora'),document.fonts.load('600 40px Sora')]);const D=dades(),c=el('canvas'),x=c.getContext('2d'),W=1080,H=1350,ink=to('ink');c.width=W;c.height=H;
+    const F=(p,s)=>{x.font=`${p} ${s}px Sora,sans-serif`;if('letterSpacing' in x)x.letterSpacing=-.03*s+'px'},cap=(s,A,p,m)=>{do F(p,m--);while(x.measureText(s).width>A)};
+    x.fillStyle=to('p');x.fillRect(0,0,W,H);x.fillStyle='#fff';caixa(x,50,50,980,1180,60);x.fill();
+    x.fillStyle=to('mint');x.beginPath();x.arc(140,140,46,0,7);x.fill();x.fillStyle=ink;x.textBaseline='middle';x.textAlign='center';F(700,46);x.fillText(D.n[0].toUpperCase(),140,143);x.textAlign='left';cap(D.n,780,600,42);x.fillText(D.n,210,143);
+    cap(D.q,880,700,84);x.fillText(D.q,95,252);cap(`${D.d}  ·  ${D.o}`,880,600,40);x.fillStyle=to('mute');x.fillText(`${D.d}  ·  ${D.o}`,97,338);
+    const X=95,Y=390,A=890,B=790,w=im.naturalWidth,h=im.naturalHeight;x.save();caixa(x,X,Y,A,B,44);x.clip();x.fillStyle=to('pale');x.fillRect(X,Y,A,B);const k=foto?Math.max(A/w,B/h):B*.96/h;x.drawImage(im,X+(A-w*k)/2,Y+(B-h*k)/2+(foto?0:B*.02),w*k,h*k);x.restore();
+    x.fillStyle=ink;x.textAlign='center';F(600,30);x.fillText('octopus-app-estudio.github.io/octopus',W/2,1290);return c};
+  const pinta=envia($('pe'),$('pm2'),()=>{const D=dades();return{nom:t('publicacio','publicacion'),fes,txt:t(`${D.q}, ${D.d}. I tu, què has fet avui?`,`${D.q}, ${D.d}. ¿Y tú, qué has hecho hoy?`),url:document.querySelector('link[rel=canonical]').href}});
+  const draw=()=>{const D=dades();$('pi1').textContent=D.n[0].toUpperCase();$('pi2').textContent=D.n;$('pi3').textContent=D.q;$('pi4').textContent=D.d;$('pi5').textContent=D.o;pinta()};
+  ['pn','pq','po','pt'].forEach(i=>$(i).addEventListener('input',draw));draw();
+  $('pf').addEventListener('change',async()=>{const f=$('pf').files[0];if(!f)return;const u=URL.createObjectURL(f),nova=new Image();nova.src=u;try{await nova.decode()}catch{URL.revokeObjectURL(u);$('pm2').textContent=t('Aquesta foto no s’ha pogut obrir. Prova’n una altra.','Esta foto no se ha podido abrir. Prueba otra.');return}
+    if(foto)URL.revokeObjectURL(im.src);foto=true;im.src=u;im.classList.add('real');$('pm2').textContent='';$('pfl').textContent=t('Canvia la foto','Cambia la foto');draw()});
+  $('pl').addEventListener('click',()=>{const on=$('pl').getAttribute('aria-pressed')!=='true';$('pl').setAttribute('aria-pressed',on);$('pln').textContent=on?1:0;if(on)say(t('El primer like és meu.','El primer like es mío.'));if(on&&!calm)$('pl').animate([{transform:'scale(1)'},{transform:'scale(1.5) rotate(-10deg)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.8,.5,1)'})});
 }
 }
