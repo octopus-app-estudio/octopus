@@ -283,6 +283,27 @@ if($('pau')){
 
 }
 
+// --- Compte enrere de la selectivitat. Cada any cal canviar SELE: l'inici de la convocatòria ordinària i de l'extraordinària ---
+if($('fins')){
+  const SELE=[new Date(2027,5,1,9),new Date(2027,6,6,9)],U=t([['setmana','setmanes'],['dia','dies'],['hora','hores'],['minut','minuts'],['segon','segons']],[['semana','semanas'],['día','días'],['hora','horas'],['minuto','minutos'],['segundo','segundos']],[['week','weeks'],['day','days'],['hour','hours'],['minute','minutes'],['second','seconds']]);
+  const dia=(d,o)=>d.toLocaleDateString(LOC,{day:'numeric',month:'long',...o}),DM=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());let fi,D=-1,EX=null;
+  const pinta=envia($('exw'),$('exm'),()=>EX),tit=()=>fi>SELE[0]?t('Selectivitat extraordinària 2027','Selectividad extraordinaria 2027','2027 entrance exam resits'):t('Selectivitat 2027','Selectividad 2027','Entrance exams 2027');
+  const text=()=>{const q=dia(fi,{weekday:'long'}).replace(',',''),ex=fi>SELE[0];
+    if(ex)$('fq').textContent=t(`La convocatòria extraordinària comença el ${q}.`,`La convocatoria extraordinaria empieza el ${q}.`,`The resits start on ${q}.`);
+    $('ft').hidden=D<7;$('ft').textContent=t(`En total, ${D} dies.`,`En total, ${D} días.`,`${D} days in total.`);
+    $('gt').textContent=tit();$('gs').textContent=q[0].toUpperCase()+q.slice(1);
+    const h=D<1?Math.max(1,Math.floor((fi-new Date())/36e5)):0,n=h||D,u=U[h?2:1][n===1?0:1];
+    EX={k:'selectivitat',nom:t('selectivitat','selectividad','entrance-exams'),tit:t('Queden per a la selectivitat','Quedan para la selectividad','Until the entrance exams'),num:String(n),uni:u,txt:t(`${n===1?'Queda':'Queden'} ${n} ${u} per a la selectivitat. Qui s’hi posa avui?`,`${n===1?'Queda':'Quedan'} ${n} ${u} para la selectividad. ¿Quién se pone hoy?`,`${n} ${u} until the entrance exams. Who’s studying today?`),url:document.querySelector('link[rel=canonical]').href};pinta()};
+  const seg=()=>{const n=new Date(),f=SELE.find(d=>d>n);
+    if(!f){$('fins').querySelector('.enrere').hidden=$('ft').hidden=$('fh').hidden=$('exg').parentNode.hidden=true;$('fq').textContent=t('La selectivitat 2027 ja ha passat. Quan surtin les dates del 2028, les posarem aquí.','La selectividad 2027 ya ha pasado. Cuando salgan las fechas de 2028, las pondremos aquí.','The 2027 entrance exams are over. We’ll add the 2028 dates here once they’re out.');return}
+    // dies sencers de calendari, perquè el canvi d'hora del març no hi compti
+    let d=Math.round((DM(f)-DM(n))/864e5);const a=new Date(n);a.setDate(a.getDate()+d);if(a>f){d--;a.setDate(a.getDate()-1)}const r=Math.floor((f-a)/1000);
+    [Math.floor(d/7),d%7,Math.floor(r/3600),Math.floor(r/60)%60,r%60].forEach((v,i)=>{const s=String(v);for(const q of 'qg')if($(q+i).textContent!==s)$(q+i).textContent=s;$('u'+i).textContent=$('v'+i).textContent=U[i][v===1?0:1]});
+    if(f!==fi||d!==D){fi=f;D=d;text();all('[data-abans]').forEach(e=>{const x=new Date(f);x.setDate(x.getDate()-e.dataset.abans);e.textContent=dia(x)})}};
+  seg();setInterval(()=>{if(!document.hidden)seg()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)seg()});
+  if(fi){$('exg').addEventListener('click',ampla);ampla.adreca(()=>['?gran=1',tit()]);if(/[?&]gran=1/.test(location.search))ampla()}
+}
+
 // --- Cronòmetre curt, estat d'ànim, excuses i llistes ---
 if($('clock')){
   const M=t({
